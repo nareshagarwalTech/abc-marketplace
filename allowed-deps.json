@@ -1,0 +1,31 @@
+{
+  "$comment": "Dependencies the build agent may rely on. Adding one is a human decision (CODEOWNERS).",
+  "dependencies": [
+    "@electric-sql/pglite",
+    "@neondatabase/serverless",
+    "drizzle-orm",
+    "next",
+    "react",
+    "react-dom",
+    "server-only",
+    "zod"
+  ],
+  "devDependencies": [
+    "@axe-core/playwright",
+    "@playwright/test",
+    "@tailwindcss/turbopack",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react",
+    "drizzle-kit",
+    "eslint",
+    "eslint-config-next",
+    "gray-matter",
+    "prettier",
+    "tailwindcss",
+    "tsx",
+    "typescript",
+    "vitest"
+  ]
+}

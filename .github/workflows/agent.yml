@@ -1,0 +1,103 @@
+name: Citizen Development Agent
+
+# Runs the build agent on one approved story or bug and opens a pull request.
+# Triggered by the console (repository_dispatch) or by hand (workflow_dispatch).
+on:
+  workflow_dispatch:
+    inputs:
+      work_item:
+        description: Work item JSON (key, type, title, description, acceptanceCriteria, riskTier, ...)
+        required: true
+      run_id:
+        description: Run id from the console (optional)
+        required: false
+  repository_dispatch:
+    types: [agent-run]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per story at a time; a new request for the same story waits.
+  group: agent-${{ github.event.client_payload.key || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the app (agent token, so its PR triggers CI)
+        uses: actions/checkout@v4
+        with:
+          path: app
+          fetch-depth: 0
+          token: ${{ secrets.AGENT_GH_TOKEN }}
+
+      - name: Check out the agent platform
+        uses: actions/checkout@v4
+        with:
+          repository: nareshagarwalTech/citizen-dev-agent
+          path: _cda
+          token: ${{ secrets.AGENT_GH_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            _cda/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci --prefix app
+          npm ci --prefix _cda
+          npx --prefix app playwright install --with-deps chromium
+
+      - name: Write work item
+        # Passed through env, never interpolated into the script, so story text cannot inject shell commands.
+        env:
+          INPUT_ITEM: ${{ github.event.inputs.work_item }}
+          PAYLOAD_ITEM: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          if [ -n "$INPUT_ITEM" ]; then printf '%s' "$INPUT_ITEM" > "$RUNNER_TEMP/item.json"; else printf '%s' "$PAYLOAD_ITEM" > "$RUNNER_TEMP/item.json"; fi
+          node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUNNER_TEMP/item.json"
+
+      - name: Run agent
+        id: agent
+        working-directory: _cda/packages/runner
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AGENT_GH_TOKEN: ${{ secrets.AGENT_GH_TOKEN }}
+          CDA_CONSOLE_URL: ${{ vars.CDA_CONSOLE_URL }}
+          CDA_CONSOLE_TOKEN: ${{ secrets.CDA_CONSOLE_TOKEN }}
+          CDA_MODEL: ${{ vars.CDA_MODEL || 'claude-sonnet-5-5' }}
+          CDA_MAX_BUDGET_USD: ${{ vars.CDA_MAX_BUDGET_USD || '5' }}
+          RUN_ID: ${{ github.event.inputs.run_id || github.event.client_payload.run_id }}
+        run: |
+          set +e
+          npx tsx src/cli.ts --story "$RUNNER_TEMP/item.json" --repo "$GITHUB_WORKSPACE/app" \
+            --runs-dir "$RUNNER_TEMP/runs" ${RUN_ID:+--run-id "$RUN_ID"}
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          # 2 = escalated to a person, 3 = blocked / needs clarification: valid outcomes, not job failures.
+          if [ "$code" = "1" ]; then exit 1; fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Agent run: ${{ steps.agent.outputs.status || 'error' }}"
+            [ -n "${{ steps.agent.outputs.pr_url }}" ] && echo "Pull request: ${{ steps.agent.outputs.pr_url }}"
+            f=$(ls "$RUNNER_TEMP"/runs/*/pr-body.md 2>/dev/null | head -1); [ -n "$f" ] && cat "$f"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the audit trail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-run-${{ github.run_id }}
+          path: ${{ runner.temp }}/runs
+          retention-days: 30
