@@ -6,7 +6,15 @@ module: quotes
 owner: pricing-team
 status: current
 updated: 2026-12-01
-related: [domain.grading, features.quote-page, features.admin-pricing, support.faq-trade-in]
+related:
+  [
+    domain.grading,
+    domain.payouts,
+    features.quote-page,
+    features.admin-pricing,
+    features.staff-portal,
+    support.faq-trade-in,
+  ]
 ---
 
 # Trade-in quote rules
@@ -34,10 +42,26 @@ Code: `src/domain/pricing.ts` (`calculateQuotePriceCents`). Tests: `src/domain/p
 - Only **active** devices can be quoted. Inactive devices are hidden from the quote form and rejected by the server.
 - One quote is for one device. There is no basket yet.
 
+## Trade-in lifecycle
+
+After a quote, a trade-in moves through these statuses (`quotes.status`):
+
+| Status     | Meaning                                                        | Set when                                    |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------- |
+| `quoted`   | Price shown; nothing promised yet. Expires after 14 days.      | Quote created                               |
+| `accepted` | The customer accepted, gave an email and chose a payout method | Customer accepts within the validity window |
+| `received` | The device arrived at ABC Co                                   | Operations books it in                      |
+| `graded`   | Inspected; `final_grade` and `final_price_cents` set           | Operations grades it (may regrade)          |
+| `paid`     | Payout sent                                                    | Payout run                                  |
+
+Payout methods today: **bank transfer** or **cheque** (`payout_method`). Timestamps per step: `accepted_at`,
+`received_at`, `graded_at`, `paid_at`.
+
 ## Regrade (process rule, partly manual today)
 
 If inspection finds a different grade, the payout is recalculated with the multiplier for the inspected grade and the
 **base price locked in the original quote**. The customer can accept the new price or ask for the device back for free.
+The inspected grade, new price and reason are stored (`final_grade`, `final_price_cents`, `regrade_reason`).
 
 ## Not yet built
 

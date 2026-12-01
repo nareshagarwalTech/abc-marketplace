@@ -14,13 +14,13 @@ related: [domain.grading, domain.trade-in-quotes, standards.security]
 **What it does.** Staff sign in and change base prices per device and the multiplier per grade. New quotes use the
 new values immediately. Existing quotes keep their locked price.
 
-| Item           | Location                                                                    |
-| -------------- | --------------------------------------------------------------------------- |
-| Sign-in        | `src/app/admin/login/*`, session in `src/lib/auth.ts` (**protected path**)  |
-| Page           | `src/app/admin/pricing/page.tsx`, forms in `pricing-forms.tsx`              |
-| Server Actions | `src/app/admin/actions.ts`, every action starts with `await requireAdmin()` |
-| Business logic | `src/server/pricing-admin.ts`                                               |
-| E2E tests      | `e2e/admin.spec.ts`                                                         |
+| Item           | Location                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Sign-in        | Staff portal sign-in (see `features.staff-portal`), `src/lib/auth.ts` (**protected path**) |
+| Page           | `src/app/admin/(portal)/pricing/page.tsx`, forms in `pricing-forms.tsx`                    |
+| Server Actions | `src/app/admin/actions.ts`, every action starts with `await requireAdmin()`                |
+| Business logic | `src/server/pricing-admin.ts`                                                              |
+| E2E tests      | `e2e/admin.spec.ts`                                                                        |
 
 **Guardrails**
 

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { Grade } from "@/domain/pricing";
+import { seedDemoData } from "./demo-data";
 import * as schema from "./schema";
 import { devices, gradeMultipliers, listings } from "./schema";
 
@@ -39,11 +40,14 @@ const SEED_LISTINGS: Array<{ device: number; grade: Grade; quantity: number; uni
   { device: 11, grade: "B", quantity: 45, unitPriceCents: 24900 },
 ];
 
-/** Idempotent: only inserts when the catalogue is empty. */
+/** Idempotent: the base catalogue only when it is empty, then the demo business once (see demo-data.ts). */
 export async function seed(db: AnyDb): Promise<void> {
   const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(devices);
-  if (count > 0) return;
+  if (count === 0) await seedBase(db);
+  await seedDemoData(db);
+}
 
+async function seedBase(db: AnyDb): Promise<void> {
   await db
     .insert(gradeMultipliers)
     .values(

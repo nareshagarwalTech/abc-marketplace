@@ -3,9 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getEnv } from "@/lib/env";
+import { staffById, type Staff } from "@/lib/staff";
 
 /**
- * Minimal admin session for the demo: a passcode exchanged for a signed, http-only cookie.
+ * Minimal staff session for the demo: a passcode exchanged for a signed, http-only cookie naming the staff member.
  * Production design replaces this with SSO (see kb/architecture/overview.md).
  * Agent rule: this file is a protected path and must not be changed by the build agent.
  */
@@ -22,23 +23,38 @@ function safeEqual(a: string, b: string): boolean {
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
-export async function isAdmin(): Promise<boolean> {
+/** Cookie value: `<expiresMs>.<staffId>.<signature over both>`. */
+export async function currentStaff(): Promise<Staff | null> {
   const value = (await cookies()).get(COOKIE)?.value;
-  if (!value) return false;
-  const [expires, signature] = value.split(".");
-  if (!expires || !signature || !safeEqual(signature, sign(expires))) return false;
-  return Number(expires) > Date.now();
+  if (!value) return null;
+  const [expires, staffId, signature] = value.split(".");
+  if (!expires || !staffId || !signature || !safeEqual(signature, sign(`${expires}.${staffId}`))) return null;
+  if (Number(expires) <= Date.now()) return null;
+  return staffById(staffId) ?? null;
 }
 
-/** Call at the top of every admin page and admin Server Action. */
+export async function isAdmin(): Promise<boolean> {
+  return (await currentStaff()) !== null;
+}
+
+/** Call at the top of every staff page and staff Server Action. */
 export async function requireAdmin(): Promise<void> {
   if (!(await isAdmin())) redirect("/admin/login");
 }
 
-export async function startAdminSession(passcode: string): Promise<boolean> {
+/** Same check, returning who is signed in (for "who did it" records and the portal header). */
+export async function requireStaff(): Promise<Staff> {
+  const staff = await currentStaff();
+  if (!staff) redirect("/admin/login");
+  return staff;
+}
+
+export async function startAdminSession(passcode: string, staffId: string): Promise<boolean> {
   if (!safeEqual(passcode, getEnv().ADMIN_PASSCODE)) return false;
+  const staff = staffById(staffId);
+  if (!staff) return false;
   const expires = String(Date.now() + SESSION_MS);
-  (await cookies()).set(COOKIE, `${expires}.${sign(expires)}`, {
+  (await cookies()).set(COOKIE, `${expires}.${staff.id}.${sign(`${expires}.${staff.id}`)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production" && process.env.ABC_INSECURE_COOKIES !== "1",

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
 import { devices } from "@/db/schema";
+import { DEMO_DEVICES } from "@/db/demo-data";
 import { SEED_DEVICES } from "@/db/seed";
 import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
 import { createTestDb } from "@/test/db";
@@ -18,7 +19,7 @@ beforeAll(async () => {
 
 describe("catalog", () => {
   it("lists the seeded active devices", async () => {
-    expect(await listActiveDevices(db)).toHaveLength(SEED_DEVICES.length);
+    expect(await listActiveDevices(db)).toHaveLength(SEED_DEVICES.length + DEMO_DEVICES.length);
   });
 });
 

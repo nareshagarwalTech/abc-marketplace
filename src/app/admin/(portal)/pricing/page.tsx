@@ -5,7 +5,6 @@ import { getDb } from "@/db/client";
 import { GRADES, GRADE_LABELS } from "@/domain/pricing";
 import { requireAdmin } from "@/lib/auth";
 import { deviceLabel, getGradeMultipliers, listAllDevices } from "@/server/catalog";
-import { logoutAction } from "../actions";
 import { BasePriceForm, MultiplierForm } from "./pricing-forms";
 
 export const metadata: Metadata = { title: "Pricing admin" };
@@ -13,13 +12,9 @@ export const metadata: Metadata = { title: "Pricing admin" };
 export default function PricingAdminPage() {
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Trade-in pricing</h1>
-        <form action={logoutAction}>
-          <button type="submit" className="btn-secondary">
-            Sign out
-          </button>
-        </form>
+        <p className="text-sm text-muted">Pricing Ops sets the base price per device and the multiplier per grade.</p>
       </div>
       <Suspense fallback={<p className="text-muted">Loading pricing…</p>}>
         <PricingTables />

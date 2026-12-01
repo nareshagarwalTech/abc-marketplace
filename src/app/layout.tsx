@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const NAV = [
   { href: "/quote", label: "Get a quote" },
   { href: "/listings", label: "Wholesale" },
-  { href: "/admin/pricing", label: "Admin" },
+  { href: "/admin", label: "Staff portal" },
 ] as const;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <header className="border-b border-line bg-surface">
-          <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+          <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
             <Link href="/" className="text-lg font-semibold tracking-tight text-brand">
               ABC Co
             </Link>
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </ul>
           </nav>
         </header>
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           {children}
         </main>
         <footer className="border-t border-line py-4 text-center text-xs text-muted">
