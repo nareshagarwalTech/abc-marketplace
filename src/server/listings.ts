@@ -10,6 +10,19 @@ export const listingFilters = z.object({
 });
 export type ListingFilters = z.infer<typeof listingFilters>;
 
+const NEW_LISTING_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * A lot is "new" when it was listed within the last 48 hours, inclusive.
+ * Missing, invalid or future timestamps are never new.
+ * Rule: kb/domain/wholesale-listings.md
+ */
+export function isNewListing(listedAt: Date | null | undefined, now: Date = new Date()): boolean {
+  if (!listedAt) return false;
+  const ageMs = now.getTime() - listedAt.getTime();
+  return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= NEW_LISTING_WINDOW_MS;
+}
+
 /** Open wholesale lots, cheapest first within each model. */
 export async function searchOpenListings(db: Db, filters: ListingFilters = {}) {
   const { brand, grade } = listingFilters.parse(filters);

@@ -22,6 +22,13 @@ Inspected devices are grouped into **lots**: the same model, storage and grade, 
 
 Buyers can filter by **brand** and **grade**. Invalid filter values are ignored, not errors.
 
+## "New" badge
+
+An open lot shows a **New** badge when it was listed within the last 48 hours, **inclusive** (a lot listed exactly
+48 hours ago is still new). The window is fixed, not configurable. A missing, invalid or future listed-at timestamp
+is never new. The badge is display only: it does not change filtering, ordering or which lots are shown. The listed-at
+time is the lot's creation time. Rule: `isNewListing` in `src/server/listings.ts`.
+
 ## Not yet built
 
 - Buyer accounts and checkout (buyers contact sales today).

@@ -16,9 +16,15 @@ related: [domain.wholesale-listings]
 | Item           | Location                                                                                                     |
 | -------------- | ------------------------------------------------------------------------------------------------------------ |
 | Page           | `src/app/listings/page.tsx` (filters are a GET form, so URLs are shareable: `/listings?brand=Apple&grade=A`) |
-| Business logic | `src/server/listings.ts` (`searchOpenListings`, `listBrands`, `listingFilters`)                              |
+| Business logic | `src/server/listings.ts` (`searchOpenListings`, `listBrands`, `listingFilters`, `isNewListing`)              |
 | Data           | `listings` joined to `devices`                                                                               |
 | Unit tests     | `src/server/server.test.ts`                                                                                  |
 | E2E tests      | `e2e/listings.spec.ts`                                                                                       |
 
-Test id: `listing-row`. The table has a visually hidden caption for screen readers.
+Test ids: `listing-row`, `new-badge`. The table has a visually hidden caption for screen readers.
+
+**"New" badge.** A row shows a **New** badge next to the device name when the lot was listed within the last 48 hours,
+inclusive (rule in `domain.wholesale-listings`). The badge is text with a visible border in the brand colour, so it is
+not conveyed by colour alone and is read by screen readers as "New". It does not affect filters or ordering. The seed
+data (`src/db/seed.ts`) lists lots at different ages, relative to seeding time, plus a sold and a withdrawn lot that are
+never shown.

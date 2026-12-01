@@ -6,7 +6,7 @@ import { SEED_DEVICES } from "@/db/seed";
 import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
 import { createTestDb } from "@/test/db";
 import { getGradeMultipliers, listActiveDevices } from "./catalog";
-import { searchOpenListings } from "./listings";
+import { isNewListing, searchOpenListings } from "./listings";
 import { updateBasePrice, updateGradeMultiplier } from "./pricing-admin";
 import { createQuote, getQuoteWithDevice } from "./quotes";
 
@@ -54,6 +54,56 @@ describe("listings", () => {
 
     const gradeD = await searchOpenListings(db, { grade: "D" });
     expect(gradeD.every((r) => r.listing.grade === "D")).toBe(true);
+  });
+
+  describe("isNewListing (fixed clock)", () => {
+    const now = new Date("2026-12-01T12:00:00Z");
+    const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
+
+    it("AC1: a lot listed 47 hours ago is new", () => {
+      expect(isNewListing(hoursAgo(47), now)).toBe(true);
+    });
+
+    it("AC3: a lot listed exactly 48 hours ago is new (inclusive window)", () => {
+      expect(isNewListing(hoursAgo(48), now)).toBe(true);
+    });
+
+    it("AC2: a lot listed 49 hours ago is not new", () => {
+      expect(isNewListing(hoursAgo(49), now)).toBe(false);
+    });
+
+    it("AC7: a missing or future timestamp is not new", () => {
+      expect(isNewListing(null, now)).toBe(false);
+      expect(isNewListing(undefined, now)).toBe(false);
+      expect(isNewListing(new Date(Number.NaN), now)).toBe(false);
+      expect(isNewListing(new Date(now.getTime() + 1), now)).toBe(false);
+      expect(isNewListing(hoursAgo(-5), now)).toBe(false);
+    });
+  });
+
+  it("AC4: filtering keeps the brand, model, unit price ordering and the same new/older split", async () => {
+    const now = new Date();
+    const unfiltered = await searchOpenListings(db);
+    const filtered = await searchOpenListings(db, { brand: "Apple", grade: "A" });
+    const flagOf = (r: (typeof unfiltered)[number]) => isNewListing(r.listing.createdAt, now);
+
+    // Same rows, in the same relative order, as the unfiltered list (order is the database's brand/model/price order).
+    const expectedIds = unfiltered
+      .filter((r) => r.device.brand === "Apple" && r.listing.grade === "A")
+      .map((r) => r.listing.id);
+    expect(filtered.map((r) => r.listing.id)).toEqual(expectedIds);
+
+    // The badge flag of each lot does not depend on the filter, and the filtered set mixes new and older lots.
+    const unfilteredFlags = new Map(unfiltered.map((r) => [r.listing.id, flagOf(r)]));
+    expect(filtered.every((r) => flagOf(r) === unfilteredFlags.get(r.listing.id))).toBe(true);
+    expect(filtered.map(flagOf)).toContain(true);
+    expect(filtered.map(flagOf)).toContain(false);
+  });
+
+  it("AC5: sold and withdrawn lots are never returned, even when recently listed", async () => {
+    const rows = await searchOpenListings(db);
+    expect(rows.every((r) => r.listing.status === "open")).toBe(true);
+    expect(rows.some((r) => r.device.model === "iPhone 14" && r.device.storageGb === 256)).toBe(false);
   });
 });
 
