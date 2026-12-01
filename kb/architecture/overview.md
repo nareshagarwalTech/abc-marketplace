@@ -6,7 +6,7 @@ module: platform
 owner: platform-team
 status: current
 updated: 2026-12-01
-related: [architecture.data-model, architecture.conventions, standards.definition-of-done]
+related: [architecture.data-model, architecture.conventions, standards.definition-of-done, features.help-link]
 ---
 
 # System overview
@@ -31,6 +31,17 @@ return user-safe errors.
 - Admin pages and actions call `requireAdmin()`. Server Actions are public endpoints, so every one checks auth itself.
 - Production target: SSO (OIDC) for staff. The demo uses a passcode.
 - Security headers are set in `next.config.ts`.
+
+## Configuration
+
+Environment variables are validated with zod in `src/lib/env.ts` and read with `getEnv()`.
+
+| Variable                           | Required               | Purpose                                                                                   |
+| ---------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                     | No (PGlite when unset) | Neon/Postgres connection string                                                           |
+| `PGLITE_DIR`                       | No                     | Directory for the embedded database                                                       |
+| `ADMIN_PASSCODE`, `SESSION_SECRET` | Production             | Staff sign-in and session signing                                                         |
+| `HELP_CHAT_URL`                    | No                     | http(s) URL of the customer help chat; Help link hidden when unset (`features.help-link`) |
 
 ## Environments
 
