@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = Number(process.env.E2E_PORT ?? 3200);
+const externalBaseUrl = process.env.E2E_BASE_URL; // e.g. a Vercel preview URL in CI
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL: externalBaseUrl ?? `http://localhost:${PORT}`,
+    trace: "retain-on-failure",
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: externalBaseUrl
+    ? undefined
+    : {
+        // Production server with an in-memory database: every run starts from the same seed.
+        command: `npm run start -- -p ${PORT}`,
+        url: `http://localhost:${PORT}/api/health`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+        env: {
+          ABC_ALLOW_DEV_SECRETS: "1",
+          ABC_INSECURE_COOKIES: "1",
+        },
+      },
+});

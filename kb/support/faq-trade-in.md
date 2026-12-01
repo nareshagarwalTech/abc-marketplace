@@ -1,0 +1,46 @@
+---
+id: support.faq-trade-in
+title: Trading in your phone
+audience: customer
+module: quotes
+owner: support-team
+status: current
+updated: 2026-12-01
+related: [domain.trade-in-quotes, domain.grading]
+---
+
+# Trading in your phone
+
+## How do I get a quote?
+
+Go to **Get a quote**, choose your device and its condition, and press **Get my price**. You see your price straight
+away, with a quote reference.
+
+## How long is my quote valid?
+
+**14 days** from when you get it. The quote page shows the exact date and how many days are left. After that, just
+get a new quote.
+
+## Which condition should I choose?
+
+- **Grade A, like new:** no visible scratches, battery health at least 85%, everything works.
+- **Grade B, light wear:** light scratches, everything works.
+- **Grade C, heavy wear:** deep scratches, dents or chipped corners, everything works.
+- **Grade D, damaged or not working:** cracked screen or back, or something does not work.
+
+## What if your inspection finds a different condition?
+
+We recalculate the price for the condition we find. You can accept the new price or ask for your device back for free.
+
+## Why does my quote say "Free recycling"?
+
+Some older or heavily damaged devices are worth less than our $5 minimum payout. We still recycle them responsibly,
+free of charge.
+
+## Can you email me my quote?
+
+Not yet. Please save or bookmark the quote page, or note your quote reference.
+
+## Which devices do you buy?
+
+The quote form lists every model we currently buy. If your device is not listed, we can't buy it at the moment.

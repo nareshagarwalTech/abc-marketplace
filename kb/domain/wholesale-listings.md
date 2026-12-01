@@ -1,0 +1,29 @@
+---
+id: domain.wholesale-listings
+title: Wholesale listings
+audience: internal
+module: wholesale
+owner: sales-team
+status: current
+updated: 2026-12-01
+related: [features.listings-page, glossary]
+---
+
+# Wholesale listings
+
+Inspected devices are grouped into **lots**: the same model, storage and grade, sold to business buyers at a unit price.
+
+| Field      | Rule                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| Status     | `open` (buyable), `sold`, `withdrawn`. Only `open` lots are shown to buyers. |
+| Quantity   | Number of units in the lot, whole number > 0                                 |
+| Unit price | Price per device, in cents                                                   |
+| Ordering   | By brand, then model, then unit price (cheapest first)                       |
+
+Buyers can filter by **brand** and **grade**. Invalid filter values are ignored, not errors.
+
+## Not yet built
+
+- Buyer accounts and checkout (buyers contact sales today).
+- Exporting the list of lots (e.g. CSV) for buyers.
+- Minimum order quantities.

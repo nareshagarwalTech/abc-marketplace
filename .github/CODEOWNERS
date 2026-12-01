@@ -1,0 +1,6 @@
+# Humans own the guardrails. The build agent cannot change these paths (see .claude/settings.json).
+/.github/            @nareshagarwalTech
+/.claude/            @nareshagarwalTech
+/src/lib/auth.ts     @nareshagarwalTech
+/drizzle/            @nareshagarwalTech
+/kb/README.md        @nareshagarwalTech
