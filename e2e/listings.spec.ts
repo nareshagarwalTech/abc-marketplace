@@ -20,4 +20,37 @@ test.describe("Wholesale lots", () => {
     await page.goto("/listings?grade=Z");
     await expect(page.getByTestId("listing-row").first()).toBeVisible();
   });
+
+  // Seed ages (src/db/seed.ts), relative to server start: iPhone 13 128GB A 2h (B 120h), iPhone 15 128GB A 40h,
+  // iPhone 14 128GB A 240h (C 120h), Galaxy S23 128GB A 72h. Sold/withdrawn lots are 1-3h old but never shown.
+  test("AC1/AC2/AC6: 'New' badge shows only on lots listed in the last 48 hours and is readable text", async ({
+    page,
+  }) => {
+    await page.goto("/listings");
+    const rows = page.getByTestId("listing-row");
+    await expect(rows.first()).toBeVisible();
+
+    const badge = (text: string) => rows.filter({ hasText: text }).getByText("New", { exact: true });
+    await expect(badge("iPhone 13 128GB")).toHaveCount(1); // 2h ago (the grade B lot is older, so only one badge)
+    await expect(badge("iPhone 15 128GB")).toHaveCount(1); // 40h ago
+    await expect(badge("Galaxy S23 128GB")).toHaveCount(0); // 72h ago
+    await expect(badge("iPhone 14 128GB")).toHaveCount(0); // 240h and 120h ago
+    await expectAccessible(page);
+  });
+
+  test("AC4/AC5: badge is still correct after filtering and sold/withdrawn lots never appear", async ({ page }) => {
+    await page.goto("/listings?brand=Apple&grade=A");
+    const rows = page.getByTestId("listing-row");
+    // Open Apple grade A lots only; the recent sold iPhone 14 256GB lot is not shown.
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText("iPhone 13 128GB"); // brand, model, unit price ordering unchanged
+    await expect(rows.nth(1)).toContainText("iPhone 14 128GB");
+    await expect(rows.nth(2)).toContainText("iPhone 15 128GB");
+    await expect(page.getByText("iPhone 14 256GB")).toHaveCount(0);
+
+    await expect(rows.nth(0).getByTestId("new-badge")).toHaveText("New");
+    await expect(rows.nth(1).getByTestId("new-badge")).toHaveCount(0);
+    await expect(rows.nth(2).getByTestId("new-badge")).toHaveText("New");
+    await expectAccessible(page);
+  });
 });

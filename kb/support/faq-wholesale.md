@@ -19,6 +19,11 @@ Businesses that buy graded devices in bulk, such as repair shops and resellers.
 
 Open **Wholesale** to see every open lot with its grade, quantity and unit price. You can filter by brand and grade.
 
+## What does the "New" label mean?
+
+A lot marked **New** was listed within the last 48 hours, so you can spot fresh stock quickly. The label disappears
+once a lot has been listed for longer than that. Lots that are sold or withdrawn are not shown.
+
 ## How do I place an order?
 
 Contact our sales team with the lots you want. Online checkout for wholesale buyers is not available yet.

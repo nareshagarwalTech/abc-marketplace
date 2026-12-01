@@ -24,19 +24,36 @@ export const SEED_DEVICES = [
 
 export const SEED_MULTIPLIERS: Record<Grade, number> = { A: 10_000, B: 8_000, C: 5_500, D: 2_000 };
 
-const SEED_LISTINGS: Array<{ device: number; grade: Grade; quantity: number; unitPriceCents: number }> = [
-  { device: 0, grade: "A", quantity: 40, unitPriceCents: 26500 },
+/** Lots without an explicit `listedHoursAgo` are older than the 48h "New" window. */
+const DEFAULT_LISTED_HOURS_AGO = 120;
+
+/**
+ * `listedHoursAgo` is relative to seeding time so the "New" badge (48h window) has both recent and older lots.
+ * Values stay well away from the 48h boundary, which is covered by unit tests with a fixed clock.
+ */
+const SEED_LISTINGS: Array<{
+  device: number;
+  grade: Grade;
+  quantity: number;
+  unitPriceCents: number;
+  listedHoursAgo?: number;
+  status?: "open" | "sold" | "withdrawn";
+}> = [
+  { device: 0, grade: "A", quantity: 40, unitPriceCents: 26500, listedHoursAgo: 2 },
   { device: 0, grade: "B", quantity: 120, unitPriceCents: 21900 },
-  { device: 2, grade: "A", quantity: 25, unitPriceCents: 35500 },
+  { device: 2, grade: "A", quantity: 25, unitPriceCents: 35500, listedHoursAgo: 240 },
   { device: 2, grade: "C", quantity: 60, unitPriceCents: 19900 },
-  { device: 4, grade: "A", quantity: 15, unitPriceCents: 49900 },
+  { device: 4, grade: "A", quantity: 15, unitPriceCents: 49900, listedHoursAgo: 40 },
   { device: 5, grade: "B", quantity: 30, unitPriceCents: 44900 },
   { device: 6, grade: "B", quantity: 80, unitPriceCents: 15900 },
   { device: 7, grade: "A", quantity: 35, unitPriceCents: 29900 },
   { device: 8, grade: "D", quantity: 200, unitPriceCents: 6900 },
   { device: 9, grade: "C", quantity: 90, unitPriceCents: 8900 },
   { device: 10, grade: "A", quantity: 20, unitPriceCents: 27900 },
-  { device: 11, grade: "B", quantity: 45, unitPriceCents: 24900 },
+  { device: 11, grade: "B", quantity: 45, unitPriceCents: 24900, listedHoursAgo: 5 },
+  // Recent but not open: never shown, so never badged.
+  { device: 3, grade: "A", quantity: 10, unitPriceCents: 39900, listedHoursAgo: 1, status: "sold" },
+  { device: 1, grade: "B", quantity: 12, unitPriceCents: 25900, listedHoursAgo: 3, status: "withdrawn" },
 ];
 
 /** Idempotent: only inserts when the catalogue is empty. */
@@ -62,6 +79,8 @@ export async function seed(db: AnyDb): Promise<void> {
       grade: l.grade,
       quantity: l.quantity,
       unitPriceCents: l.unitPriceCents,
+      status: l.status,
+      createdAt: new Date(Date.now() - (l.listedHoursAgo ?? DEFAULT_LISTED_HOURS_AGO) * 3_600_000),
     })),
   );
 }
