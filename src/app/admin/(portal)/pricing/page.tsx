@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ShippedHere } from "../shipped-here";
@@ -16,6 +17,11 @@ export default function PricingAdminPage() {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Trade-in pricing</h1>
         <p className="text-sm text-muted">Pricing Ops sets the base price per device and the multiplier per grade.</p>
+        <p className="text-sm">
+          <Link href="/admin/pricing/report" className="underline">
+            Price report
+          </Link>
+        </p>
       </div>
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/pricing" />
