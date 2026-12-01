@@ -6,7 +6,7 @@ module: wholesale
 owner: sales-team
 status: current
 updated: 2026-12-01
-related: [domain.wholesale-listings, standards.security]
+related: [domain.wholesale-listings, domain.grading, standards.security]
 ---
 
 # Feature: wholesale lots page
@@ -51,3 +51,6 @@ never shown.
 - When no lots match, the count line is hidden and the page shows "No open lots match these filters." in the same
   live region.
 - The count is the number of lots only. Totals of units or value are not shown.
+
+The Grade column shows the letter and its label, e.g. "C – Heavy wear", built by `formatGradeWithLabel` in
+`src/domain/pricing.ts` from `GRADE_LABELS` (the same labels the quote form uses; see `domain/grading.md`).

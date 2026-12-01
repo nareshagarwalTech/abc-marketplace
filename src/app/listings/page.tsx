@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getDb } from "@/db/client";
+import { formatGradeWithLabel } from "@/domain/pricing";
 import { formatCents } from "@/lib/money";
 import { deviceLabel } from "@/server/catalog";
 import { isNewListing, listBrands, listingFilters, searchOpenListings } from "@/server/listings";
@@ -94,7 +95,7 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2">{listing.grade}</td>
+                  <td className="px-4 py-2">{formatGradeWithLabel(listing.grade)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{listing.quantity}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{formatCents(listing.unitPriceCents)}</td>
                   <td className="px-4 py-2 text-right">

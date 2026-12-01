@@ -14,6 +14,11 @@ export const GRADE_LABELS: Record<Grade, string> = {
   D: "Damaged / not working",
 };
 
+/** Grade letter with its customer-facing label, e.g. "C – Heavy wear". Shared so every screen shows the same text. */
+export function formatGradeWithLabel(grade: Grade): string {
+  return `${grade} – ${GRADE_LABELS[grade]}`;
+}
+
 /** A quote can be redeemed for this many days after it is created. */
 export const QUOTE_VALIDITY_DAYS = 14;
 
