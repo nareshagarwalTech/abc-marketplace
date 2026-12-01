@@ -33,8 +33,8 @@ new values immediately. Existing quotes keep their locked price.
   - **Server-side check:** `updateBasePrice` in `src/server/pricing-admin.ts` loads the current price and throws
     `ConfirmationRequiredError` (old, new, percent) unless called with `confirmed: true`; nothing is saved. The
     Server Action reads the `confirm` form field, so posting without it cannot skip the check.
-  - **UI:** `pricing-forms.tsx` shows an `alertdialog` ("Confirm large price change") with the old price, new price
-    and percentage. Focus moves to it, Tab reaches **Confirm price change** and **Cancel**, Escape or Cancel closes
+  - **UI:** `pricing-forms.tsx` shows an `alertdialog` ("Confirm large price change") that names the device (the same
+    label as the row, e.g. "Apple iPhone 13 128GB") with the old price, new price and percentage. Focus moves to it, Tab reaches **Confirm price change** and **Cancel**, Escape or Cancel closes
     it and returns focus to the input with the entered value kept. The input is read-only while the dialog is open.
   - **Current price of $0:** there is no percentage, so any positive new price needs confirmation (shown as "no
     percentage") and $0 to $0 does not.

@@ -144,6 +144,19 @@ test.describe("Pricing admin: confirm large base price changes", () => {
     await expect(input).toBeFocused();
   });
 
+  test("BUG GH-20: the confirmation names the device being changed, with old price, new price and percentage", async ({
+    page,
+  }) => {
+    await signInAsAdmin(page);
+    const row = priceRow(page, "Apple iPhone 13 256GB"); // seed $240
+    await row.getByRole("spinbutton").fill("24");
+    await row.getByRole("button", { name: "Save" }).click();
+
+    const dialog = row.getByRole("alertdialog", { name: "Confirm large price change" });
+    await expect(dialog).toContainText("base price of Apple iPhone 13 256GB from $240.00 to $24.00 (-90%)");
+    await expectAccessible(page);
+  });
+
   test("AC8: an over-cap price shows the existing error and no confirmation", async ({ page }) => {
     await signInAsAdmin(page);
     const row = priceRow(page, "iPhone 13 128GB"); // seed $210
