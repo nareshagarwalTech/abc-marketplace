@@ -24,6 +24,13 @@ Open **Wholesale** to see every open lot with its grade, quantity and unit price
 A lot marked **New** was listed within the last 48 hours, so you can spot fresh stock quickly. The label disappears
 once a lot has been listed for longer than that. Lots that are sold or withdrawn are not shown.
 
+## Can I download the list of lots?
+
+Yes. Choose your brand and grade, select **Apply**, then select **Download CSV**. You get a file called
+`open-lots.csv` with the lots you are looking at, which you can open in a spreadsheet and share with your team. Each
+line shows the brand, model, storage, grade, quantity and unit price in US dollars. If no lots match your filters, the
+file contains only the column headings.
+
 ## How do I place an order?
 
 Press **Enquire** next to the lot, tell us your company, email and how many units you want, and our wholesale team

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import { expect, expectAccessible, test } from "./fixtures";
 
 test.describe("Wholesale lots", () => {
@@ -59,5 +61,55 @@ test.describe("Wholesale lots", () => {
     await expect(seedRow("Apple iPhone 14 128GB").getByTestId("new-badge")).toHaveCount(0);
     await expect(seedRow("Apple iPhone 15 128GB").getByTestId("new-badge")).toHaveText("New");
     await expectAccessible(page);
+  });
+
+  async function downloadCsv(page: Page): Promise<{ filename: string; lines: string[] }> {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Download CSV" }).click(),
+    ]);
+    const path = await download.path();
+    return { filename: download.suggestedFilename(), lines: readFileSync(path, "utf8").trimEnd().split("\r\n") };
+  }
+
+  test("AC1: Download CSV saves open-lots.csv with the agreed columns", async ({ page }) => {
+    await page.goto("/listings");
+    await expect(page.getByTestId("listing-row").first()).toBeVisible();
+    const total = await page.getByTestId("listing-row").count();
+
+    const { filename, lines } = await downloadCsv(page);
+    expect(filename).toBe("open-lots.csv");
+    expect(lines[0]).toBe("Brand,Model,Storage (GB),Grade,Quantity,Unit price (USD)");
+    expect(lines).toHaveLength(total + 1);
+  });
+
+  test("AC2: the download contains only the lots matching the filters on screen", async ({ page }) => {
+    await page.goto("/listings?brand=Samsung&grade=B");
+    await expect(page.getByTestId("listing-row")).toHaveCount(1);
+
+    const { lines } = await downloadCsv(page);
+    // Seed: the only Samsung grade B lot is Galaxy S22 128GB, 80 units at 15900 cents.
+    expect(lines.slice(1)).toEqual(["Samsung,Galaxy S22,128,B,80,159.00"]);
+  });
+
+  test("AC4: the download has only the header row when no lot matches", async ({ page }) => {
+    await page.goto("/listings?brand=Google&grade=D");
+    await expect(page.getByText("No open lots match these filters.")).toBeVisible();
+
+    const { lines } = await downloadCsv(page);
+    expect(lines).toEqual(["Brand,Model,Storage (GB),Grade,Quantity,Unit price (USD)"]);
+  });
+
+  test("AC5: Download CSV is reachable with the keyboard and the page is accessible", async ({ page }) => {
+    await page.goto("/listings");
+    await expect(page.getByTestId("listing-row").first()).toBeVisible();
+    await expectAccessible(page);
+
+    const link = page.getByRole("link", { name: "Download CSV" });
+    await link.focus();
+    await expect(link).toBeFocused();
+    const downloadPromise = page.waitForEvent("download");
+    await page.keyboard.press("Enter");
+    expect((await downloadPromise).suggestedFilename()).toBe("open-lots.csv");
   });
 });

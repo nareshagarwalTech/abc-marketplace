@@ -29,6 +29,9 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
   const db = await getDb();
   const [rows, brands] = await Promise.all([searchOpenListings(db, filters), listBrands(db)]);
   const now = new Date();
+  const csvQuery = new URLSearchParams(
+    Object.entries(filters).filter((entry): entry is [string, string] => entry[1] !== undefined),
+  ).toString();
 
   return (
     <>
@@ -60,6 +63,14 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
         <button type="submit" className="btn">
           Apply
         </button>
+        {/* A plain link to the route handler: it exports exactly the filters shown above. */}
+        <a
+          href={csvQuery ? `/api/listings/csv?${csvQuery}` : "/api/listings/csv"}
+          download="open-lots.csv"
+          className="btn btn-secondary"
+        >
+          Download CSV
+        </a>
       </form>
 
       {rows.length === 0 ? (

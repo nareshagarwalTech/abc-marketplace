@@ -6,7 +6,7 @@ module: wholesale
 owner: sales-team
 status: current
 updated: 2026-12-01
-related: [features.listings-page, glossary]
+related: [features.listings-page, standards.security, glossary]
 ---
 
 # Wholesale listings
@@ -33,8 +33,19 @@ An open lot shows a **New** badge when it was listed within the last 48 hours, *
 is never new. The badge is display only: it does not change filtering, ordering or which lots are shown. The listed-at
 time is the lot's creation time. Rule: `isNewListing` in `src/server/listings.ts`.
 
+## CSV export
+
+Buyers can download the open lots they are looking at as `open-lots.csv`.
+
+- Columns, in order: Brand, Model, Storage (GB), Grade, Quantity, Unit price (USD).
+- The file holds exactly the lots the filters on the page select, in the same order. With no matching lots it holds
+  only the header row.
+- Unit price is a plain number in dollars with two decimals (for example `265.00`), not a formatted currency string,
+  so spreadsheets can calculate with it.
+- Any value starting with `=`, `+`, `-` or `@` is prefixed with an apostrophe so spreadsheets never run it as a
+  formula (see `standards.security`).
+
 ## Not yet built
 
 - Buyer accounts and checkout (buyers enquire and sales follows up today).
-- Exporting the list of lots (e.g. CSV) for buyers.
 - Minimum order quantities.
