@@ -7,10 +7,13 @@ export const metadata: Metadata = {
   description: "Get an instant quote for your used phone, or buy graded devices wholesale.",
 };
 
+const CONSOLE_URL = process.env.CONSOLE_URL || "https://citizen-dev-agent.vercel.app";
+
 const NAV = [
   { href: "/quote", label: "Get a quote" },
   { href: "/track", label: "Track my trade-in" },
   { href: "/listings", label: "Wholesale" },
+  { href: new URL("/chat", CONSOLE_URL).toString(), label: "Help" },
   { href: "/admin", label: "Staff portal" },
 ] as const;
 

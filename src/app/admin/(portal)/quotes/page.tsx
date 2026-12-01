@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ShippedHere } from "../shipped-here";
 import { getDb } from "@/db/client";
 import { isQuoteExpired } from "@/domain/pricing";
 import { requireAdmin } from "@/lib/auth";
@@ -18,6 +19,9 @@ export default function QuotesPage({ searchParams }: PageProps<"/admin/quotes">)
         <h1 className="text-2xl font-semibold">Quotes</h1>
         <p className="text-sm text-muted">Customer Support: find a customer&apos;s quote by email or reference.</p>
       </div>
+      <Suspense fallback={null}>
+        <ShippedHere screen="/admin/quotes" />
+      </Suspense>
       <Suspense fallback={<p className="text-muted">Loading quotes…</p>}>
         <Results searchParams={searchParams} />
       </Suspense>

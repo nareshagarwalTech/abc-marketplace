@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ShippedHere } from "../shipped-here";
 import { getDb } from "@/db/client";
 import { requireAdmin } from "@/lib/auth";
 import { formatCents, formatDate } from "@/lib/money";
@@ -17,6 +18,9 @@ export default function LotsAdminPage() {
         <h1 className="text-2xl font-semibold">Wholesale lots</h1>
         <p className="text-sm text-muted">Wholesale Sales: buyer enquiries to follow up, and every lot we list.</p>
       </div>
+      <Suspense fallback={null}>
+        <ShippedHere screen="/admin/lots" />
+      </Suspense>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Content />
       </Suspense>

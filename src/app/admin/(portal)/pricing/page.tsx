@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ShippedHere } from "../shipped-here";
 import { getDb } from "@/db/client";
 import { GRADES, GRADE_LABELS } from "@/domain/pricing";
 import { requireAdmin } from "@/lib/auth";
@@ -16,6 +17,9 @@ export default function PricingAdminPage() {
         <h1 className="text-2xl font-semibold">Trade-in pricing</h1>
         <p className="text-sm text-muted">Pricing Ops sets the base price per device and the multiplier per grade.</p>
       </div>
+      <Suspense fallback={null}>
+        <ShippedHere screen="/admin/pricing" />
+      </Suspense>
       <Suspense fallback={<p className="text-muted">Loading pricing…</p>}>
         <PricingTables />
       </Suspense>

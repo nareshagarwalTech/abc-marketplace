@@ -1,9 +1,11 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireStaff } from "@/lib/auth";
+import { getEnv } from "@/lib/env";
 import { DEPARTMENTS } from "@/lib/staff";
 import { logoutAction } from "../actions";
 import { PortalNav } from "./portal-nav";
+import { RequestChangeLink } from "./request-change";
 
 /** Staff portal frame: who is signed in, the department screens, sign out. Every page also calls requireAdmin(). */
 export default function PortalLayout({ children }: LayoutProps<"/admin">) {
@@ -29,11 +31,14 @@ async function StaffBar() {
             · {staff.name}, {DEPARTMENTS[staff.department]}
           </span>
         </p>
-        <form action={logoutAction}>
-          <button type="submit" className="btn-secondary">
-            Sign out
-          </button>
-        </form>
+        <div className="flex items-center gap-2">
+          <RequestChangeLink consoleUrl={getEnv().CONSOLE_URL} staffId={staff.id} />
+          <form action={logoutAction}>
+            <button type="submit" className="btn-secondary">
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
       <PortalNav />
     </div>

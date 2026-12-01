@@ -10,6 +10,7 @@ export const PORTAL_SCREENS = [
   { href: "/admin/quotes", label: "Quotes" },
   { href: "/admin/trade-ins", label: "Trade-ins" },
   { href: "/admin/lots", label: "Wholesale lots" },
+  { href: "/admin/whats-new", label: "What's new" },
 ] as const;
 
 export function PortalNav() {

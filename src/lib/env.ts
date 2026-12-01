@@ -9,6 +9,8 @@ const schema = z.object({
   PGLITE_DIR: z.string().min(1).optional(),
   ADMIN_PASSCODE: z.string().min(8, "ADMIN_PASSCODE must be at least 8 characters"),
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
+  /** The Citizen Development console: "Request a change", the help chat and the "What's new" feed. Not a secret. */
+  CONSOLE_URL: z.url().default("https://citizen-dev-agent.vercel.app"),
 });
 
 export type Env = z.infer<typeof schema>;
