@@ -60,7 +60,7 @@ jobs:
         # Passed through env, never interpolated into the script, so story text cannot inject shell commands.
         env:
           INPUT_ITEM: ${{ github.event.inputs.work_item }}
-          PAYLOAD_ITEM: ${{ toJSON(github.event.client_payload) }}
+          PAYLOAD_ITEM: ${{ toJSON(github.event.client_payload.work_item) }}
         run: |
           if [ -n "$INPUT_ITEM" ]; then printf '%s' "$INPUT_ITEM" > "$RUNNER_TEMP/item.json"; else printf '%s' "$PAYLOAD_ITEM" > "$RUNNER_TEMP/item.json"; fi
           node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUNNER_TEMP/item.json"
