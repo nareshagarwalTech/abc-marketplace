@@ -25,6 +25,21 @@ new values immediately. Existing quotes keep their locked price.
 **Guardrails**
 
 - Base price is capped at **$2,000** (`MAX_BASE_PRICE_CENTS`) to stop fat-finger errors.
+- **Large change confirmation.** A new base price that differs from the current one by **more than 25%** (up or
+  down) is not saved until staff confirm. Exactly 25% saves straight away. The comparison uses integer cents:
+  `abs(new - old) * 100 > old * 25` (`requiresPriceConfirmation` in `src/domain/pricing.ts`; the threshold is a
+  constant, not configurable). The cap and input validation run first, so an invalid or over-cap value shows its
+  normal error and never the confirmation.
+  - **Server-side check:** `updateBasePrice` in `src/server/pricing-admin.ts` loads the current price and throws
+    `ConfirmationRequiredError` (old, new, percent) unless called with `confirmed: true`; nothing is saved. The
+    Server Action reads the `confirm` form field, so posting without it cannot skip the check.
+  - **UI:** `pricing-forms.tsx` shows an `alertdialog` ("Confirm large price change") with the old price, new price
+    and percentage. Focus moves to it, Tab reaches **Confirm price change** and **Cancel**, Escape or Cancel closes
+    it and returns focus to the input with the entered value kept. The input is read-only while the dialog is open.
+  - **Current price of $0:** there is no percentage, so any positive new price needs confirmation (shown as "no
+    percentage") and $0 to $0 does not.
+  - Test ids: `price-confirm-dialog`, `price-confirm-old`, `price-confirm-new`, `price-confirm-percent`. Tests:
+    `src/domain/pricing.test.ts`, `src/server/server.test.ts` (pricing admin), `e2e/admin.spec.ts`.
 - Multipliers are whole percentages from 0 to 100.
 - The admin session is a signed http-only cookie valid for 8 hours. The demo uses a passcode; the production design
   uses SSO (`architecture/overview.md`).
@@ -32,4 +47,4 @@ new values immediately. Existing quotes keep their locked price.
 ## Not yet built
 
 - Audit history of price changes (who changed what, when).
-- Approval step for large price changes.
+- Approval by a second person for large price changes (the 25% confirmation above is a single-person check).
