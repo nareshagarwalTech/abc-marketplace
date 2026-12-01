@@ -3,10 +3,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getDb } from "@/db/client";
-import { GRADES } from "@/domain/pricing";
 import { formatCents } from "@/lib/money";
 import { deviceLabel } from "@/server/catalog";
 import { isNewListing, listBrands, listingFilters, searchOpenListings } from "@/server/listings";
+import { FiltersForm } from "./filters-form";
 
 export const metadata: Metadata = { title: "Wholesale lots" };
 
@@ -35,34 +35,7 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
 
   return (
     <>
-      <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Filter lots">
-        <div>
-          <label htmlFor="brand" className="label">
-            Brand
-          </label>
-          <select id="brand" name="brand" defaultValue={filters.brand ?? ""} className="field">
-            <option value="">All brands</option>
-            {brands.map((b) => (
-              <option key={b}>{b}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="grade" className="label">
-            Grade
-          </label>
-          <select id="grade" name="grade" defaultValue={filters.grade ?? ""} className="field">
-            <option value="">All grades</option>
-            {GRADES.map((g) => (
-              <option key={g} value={g}>
-                Grade {g}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button type="submit" className="btn">
-          Apply
-        </button>
+      <FiltersForm brands={brands} brand={filters.brand ?? ""} grade={filters.grade ?? ""}>
         {/* A plain link to the route handler: it exports exactly the filters shown above. */}
         <a
           href={csvQuery ? `/api/listings/csv?${csvQuery}` : "/api/listings/csv"}
@@ -71,11 +44,20 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
         >
           Download CSV
         </a>
-      </form>
+      </FiltersForm>
 
-      {rows.length === 0 ? (
-        <p className="text-muted">No open lots match these filters.</p>
-      ) : (
+      {/*
+        The live region stays mounted while filters change (the form navigates client-side), because screen
+        readers announce text changes in an existing region, not a region that appears with its text.
+      */}
+      <div role="status" className="text-sm text-muted">
+        {rows.length === 0 ? (
+          <p>No open lots match these filters.</p>
+        ) : (
+          <p data-testid="lot-count">{openLotsLabel(rows.length)}</p>
+        )}
+      </div>
+      {rows.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Open wholesale lots</caption>
@@ -132,6 +114,10 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
       )}
     </>
   );
+}
+
+function openLotsLabel(count: number): string {
+  return `${count} open ${count === 1 ? "lot" : "lots"}`;
 }
 
 function first(value: string | string[] | undefined): string | undefined {

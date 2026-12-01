@@ -17,6 +17,7 @@ a CSV file (`open-lots.csv`) with the **Download CSV** link next to **Apply**.
 | Item           | Location                                                                                                                |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Page           | `src/app/listings/page.tsx` (filters are a GET form, so URLs are shareable: `/listings?brand=Apple&grade=A`)            |
+| Filter form    | `src/app/listings/filters-form.tsx` (client component; navigates with `router.push`)                                    |
 | CSV route      | `src/app/api/listings/csv/route.ts` (`GET /api/listings/csv?brand=&grade=`, public like the page)                       |
 | Business logic | `src/server/listings.ts` (`searchOpenListings`, `listBrands`, `listingFilters`, `isNewListing`, `buildOpenListingsCsv`) |
 | CSV rules      | `src/domain/csv.ts` (`escapeCsvCell`, `toCsv`)                                                                          |
@@ -32,10 +33,21 @@ response is sent as an attachment and is not cached. Columns and escaping rules 
 It is styled with `btn-secondary` alone, like the other secondary buttons. Do not add `btn` to it: both classes set
 colours, so the winner depends on CSS order and the link can render white text on a white background.
 
-Test ids: `listing-row`, `new-badge`. The table has a visually hidden caption for screen readers.
+Test ids: `listing-row`, `new-badge`, `lot-count` (the count line). The table has a visually hidden caption for screen readers.
 
 **"New" badge.** A row shows a **New** badge next to the device name when the lot was listed within the last 48 hours,
 inclusive (rule in `domain.wholesale-listings`). The badge is text with a visible border in the brand colour, so it is
 not conveyed by colour alone and is read by screen readers as "New". It does not affect filters or ordering. The seed
 data (`src/db/seed.ts`) lists lots at different ages, relative to seeding time, plus a sold and a withdrawn lot that are
 never shown.
+
+**Behaviour.**
+
+- Above the table a line shows how many open lots match the current filters: "N open lots", or "1 open lot".
+- The count sits in a polite live region (`role="status"`) that stays on the page while filters change, so screen
+  readers announce the new count. This works because the filter form (`filters-form.tsx`, a client component)
+  navigates client-side and updates the region in place. Without JavaScript it falls back to a normal GET
+  submit (full page load), where the count is shown but not announced.
+- When no lots match, the count line is hidden and the page shows "No open lots match these filters." in the same
+  live region.
+- The count is the number of lots only. Totals of units or value are not shown.
