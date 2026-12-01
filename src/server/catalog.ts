@@ -22,6 +22,17 @@ export async function getGradeMultipliers(db: Db): Promise<Record<Grade, number>
   return result;
 }
 
+/** Every grade's multiplier with when it was last changed (kb/features/admin-pricing.md). */
+export async function listGradeMultiplierRows(db: Db) {
+  return db
+    .select({
+      grade: gradeMultipliers.grade,
+      multiplierBps: gradeMultipliers.multiplierBps,
+      updatedAt: gradeMultipliers.updatedAt,
+    })
+    .from(gradeMultipliers);
+}
+
 export function deviceLabel(d: { brand: string; model: string; storageGb: number }): string {
   return `${d.brand} ${d.model} ${d.storageGb}GB`;
 }
