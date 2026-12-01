@@ -29,6 +29,8 @@ a CSV file (`open-lots.csv`) with the **Download CSV** link next to **Apply**.
 **Download CSV.** It is a plain link (not a button) whose address carries the filters currently applied, so the file
 matches the table on screen. It uses the same search as the table, and invalid filter values are ignored. The
 response is sent as an attachment and is not cached. Columns and escaping rules are in `domain.wholesale-listings`.
+It is styled with `btn-secondary` alone, like the other secondary buttons. Do not add `btn` to it: both classes set
+colours, so the winner depends on CSS order and the link can render white text on a white background.
 
 Test ids: `listing-row`, `new-badge`. The table has a visually hidden caption for screen readers.
 

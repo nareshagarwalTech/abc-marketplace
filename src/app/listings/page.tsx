@@ -67,7 +67,7 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
         <a
           href={csvQuery ? `/api/listings/csv?${csvQuery}` : "/api/listings/csv"}
           download="open-lots.csv"
-          className="btn btn-secondary"
+          className="btn-secondary"
         >
           Download CSV
         </a>

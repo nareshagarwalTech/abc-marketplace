@@ -100,6 +100,26 @@ test.describe("Wholesale lots", () => {
     expect(lines).toEqual(["Brand,Model,Storage (GB),Grade,Quantity,Unit price (USD)"]);
   });
 
+  test("BUG ABC-502: Download CSV is visible and styled like the other secondary buttons", async ({ page }) => {
+    const computedColours = (locator: ReturnType<Page["locator"]>) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { text: style.color, background: style.backgroundColor };
+      });
+
+    // The home page "Browse wholesale lots" link is a plain secondary button: the reference look.
+    await page.goto("/");
+    const reference = await computedColours(page.locator("a.btn-secondary").first());
+
+    await page.goto("/listings");
+    await expect(page.getByTestId("listing-row").first()).toBeVisible();
+    const actual = await computedColours(page.getByRole("link", { name: "Download CSV" }));
+
+    // White text on a white background made the link look like an empty box.
+    expect(actual.text).not.toBe(actual.background);
+    expect(actual).toEqual(reference);
+  });
+
   test("AC5: Download CSV is reachable with the keyboard and the page is accessible", async ({ page }) => {
     await page.goto("/listings");
     await expect(page.getByTestId("listing-row").first()).toBeVisible();
