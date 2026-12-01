@@ -22,6 +22,10 @@ Inspected devices are grouped into **lots**: the same model, storage and grade, 
 
 Buyers can filter by **brand** and **grade**. Invalid filter values are ignored, not errors.
 
+**Enquiries.** A buyer can enquire about an open lot (company, email, units up to the lot's quantity, optional
+message). Wholesale Sales sees enquiries in the staff portal and marks them `contacted`, then `closed`
+(`listing_enquiries`).
+
 ## "New" badge
 
 An open lot shows a **New** badge when it was listed within the last 48 hours, **inclusive** (a lot listed exactly
@@ -31,6 +35,6 @@ time is the lot's creation time. Rule: `isNewListing` in `src/server/listings.ts
 
 ## Not yet built
 
-- Buyer accounts and checkout (buyers contact sales today).
+- Buyer accounts and checkout (buyers enquire and sales follows up today).
 - Exporting the list of lots (e.g. CSV) for buyers.
 - Minimum order quantities.

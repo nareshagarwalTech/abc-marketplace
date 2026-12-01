@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { endAdminSession, requireAdmin, startAdminSession } from "@/lib/auth";
 import { ConfirmationRequiredError, toUserMessage } from "@/lib/errors";
+import { setEnquiryStatus, setLotStatus } from "@/server/enquiries";
 import { updateBasePrice, updateGradeMultiplier } from "@/server/pricing-admin";
+import { gradeTradeIn, markPaid, markReceived } from "@/server/trade-ins";
 
 export type PriceConfirmation = { oldCents: number; newCents: number; percent?: number };
 export type AdminFormState = { error?: string; ok?: string; confirm?: PriceConfirmation };
@@ -53,4 +55,58 @@ export async function updateMultiplierAction(_prev: AdminFormState, formData: Fo
   }
   revalidatePath("/admin/pricing");
   return { ok: "Saved" };
+}
+
+// ---------------------------------------------------------------------------- operations, support, wholesale
+
+export type RowActionState = { error?: string; ok?: boolean };
+
+async function run(paths: string[], work: () => Promise<unknown>, context: string): Promise<RowActionState> {
+  await requireAdmin();
+  try {
+    await work();
+  } catch (error) {
+    return { error: toUserMessage(error, context) };
+  }
+  for (const p of paths) revalidatePath(p);
+  return { ok: true };
+}
+
+const TRADE_IN_PATHS = ["/admin/trade-ins", "/admin/quotes", "/admin"];
+
+export async function markReceivedAction(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  return run(TRADE_IN_PATHS, async () => markReceived(await getDb(), String(formData.get("id"))), "markReceivedAction");
+}
+
+export async function gradeAction(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  return run(
+    TRADE_IN_PATHS,
+    async () =>
+      gradeTradeIn(await getDb(), String(formData.get("id")), {
+        finalGrade: String(formData.get("finalGrade")) as "A",
+        reason: String(formData.get("reason") ?? "") || undefined,
+      }),
+    "gradeAction",
+  );
+}
+
+export async function markPaidAction(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  return run(TRADE_IN_PATHS, async () => markPaid(await getDb(), String(formData.get("id"))), "markPaidAction");
+}
+
+export async function enquiryStatusAction(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  return run(
+    ["/admin/lots", "/admin"],
+    async () =>
+      setEnquiryStatus(await getDb(), Number(formData.get("id")), String(formData.get("status")) as "contacted"),
+    "enquiryStatusAction",
+  );
+}
+
+export async function lotStatusAction(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  return run(
+    ["/admin/lots", "/listings", "/admin"],
+    async () => setLotStatus(await getDb(), Number(formData.get("id")), String(formData.get("status")) as "sold"),
+    "lotStatusAction",
+  );
 }

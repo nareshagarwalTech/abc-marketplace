@@ -117,6 +117,7 @@ export async function seedDemoData(
       deviceId: device.id,
       grade,
       priceCents,
+      basePriceCents: device.basePriceCents,
       createdAt,
       expiresAt: quoteExpiresAt(createdAt),
     };

@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 const NAV = [
   { href: "/quote", label: "Get a quote" },
+  { href: "/track", label: "Track my trade-in" },
   { href: "/listings", label: "Wholesale" },
   { href: "/admin", label: "Staff portal" },
 ] as const;

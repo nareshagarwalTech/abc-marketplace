@@ -32,6 +32,7 @@ export async function createQuote(db: Db, input: CreateQuoteInput, now: Date = n
       deviceId,
       grade,
       priceCents: calculateQuotePriceCents(device.basePriceCents, multiplier.multiplierBps),
+      basePriceCents: device.basePriceCents,
       createdAt: now,
       expiresAt: quoteExpiresAt(now),
     })

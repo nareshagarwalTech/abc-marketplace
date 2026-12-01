@@ -57,6 +57,8 @@ export const quotes = pgTable(
     priceCents: integer("price_cents").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    /** The device's base price when the quote was made; a regrade uses it (kb/domain/trade-in-quotes.md). */
+    basePriceCents: integer("base_price_cents"),
     /** Set when the customer accepts the quote; used by Support to find it and for the tracking page. */
     customerEmail: text("customer_email"),
     status: tradeInStatusEnum("status").notNull().default("quoted"),

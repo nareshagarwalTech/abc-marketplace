@@ -11,12 +11,12 @@ related: [domain.trade-in-quotes, support.faq-payouts]
 
 # Payouts
 
-Payouts are made after the device is received and inspected. **The payout flow is handled by the finance team and
-is not part of this application yet.** This document records the business rules for future features.
+Payouts are made after the device is received and inspected. The customer chooses the method when accepting the
+quote; Operations marks the trade-in **paid** in the staff portal (`/admin/trade-ins`) once finance has sent it.
 
 | Rule                     | Value                                                                                                    |
 | ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Methods                  | Bank transfer (ACH) or PayPal                                                                            |
+| Methods                  | Bank transfer (ACH) or cheque (`payout_method`: `bank_transfer`, `cheque`)                               |
 | Timing                   | Within 2 business days of inspection                                                                     |
 | Minimum payout           | $5 (below this the trade-in is recycle only)                                                             |
 | Daily limit per customer | $2,000; above this needs finance approval                                                                |
@@ -24,6 +24,6 @@ is not part of this application yet.** This document records the business rules 
 
 ## Not yet built
 
-- Payout method selection in the app.
-- Store-credit option (proposed: +10% bonus versus cash).
-- Payout status tracking for customers.
+- Store-credit option (proposed: +10% bonus versus cash). Money-related: high risk.
+- Enforcing the $2,000 daily limit per customer in the app.
+- Fraud hold as a status in the app.

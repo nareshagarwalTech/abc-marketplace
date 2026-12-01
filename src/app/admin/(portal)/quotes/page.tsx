@@ -1,0 +1,100 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { getDb } from "@/db/client";
+import { isQuoteExpired } from "@/domain/pricing";
+import { requireAdmin } from "@/lib/auth";
+import { formatCents, formatDate } from "@/lib/money";
+import { deviceLabel } from "@/server/catalog";
+import { TRADE_IN_STATUSES, quoteSearch, searchQuotes } from "@/server/trade-ins";
+
+export const metadata: Metadata = { title: "Quotes" };
+
+export default function QuotesPage({ searchParams }: PageProps<"/admin/quotes">) {
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold">Quotes</h1>
+        <p className="text-sm text-muted">Customer Support: find a customer&apos;s quote by email or reference.</p>
+      </div>
+      <Suspense fallback={<p className="text-muted">Loading quotes…</p>}>
+        <Results searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
+
+async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searchParams">) {
+  await connection();
+  await requireAdmin();
+  const sp = await searchParams;
+  const filters = quoteSearch.parse({ q: first(sp.q), status: first(sp.status) });
+  const rows = await searchQuotes(await getDb(), filters);
+
+  return (
+    <>
+      <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Search quotes">
+        <div>
+          <label htmlFor="q" className="label">
+            Email or reference
+          </label>
+          <input id="q" name="q" defaultValue={filters.q ?? ""} className="field" />
+        </div>
+        <div>
+          <label htmlFor="status" className="label">
+            Status
+          </label>
+          <select id="status" name="status" defaultValue={filters.status ?? ""} className="field">
+            <option value="">Any status</option>
+            {TRADE_IN_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button type="submit" className="btn">
+          Search
+        </button>
+      </form>
+
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">Quotes, newest first (up to 50)</caption>
+          <thead className="border-b border-line text-muted">
+            <tr>
+              {["Reference", "Device", "Grade", "Price", "Status", "Customer", "Created"].map((h) => (
+                <th key={h} scope="col" className="px-3 py-2 font-medium">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ quote, device }) => (
+              <tr key={quote.id} className="border-b border-line last:border-0" data-testid="quote-row">
+                <td className="px-3 py-2 font-mono text-xs">
+                  <Link href={`/admin/quotes/${quote.id}`} className="text-brand underline">
+                    {quote.id.slice(0, 8)}
+                  </Link>
+                </td>
+                <td className="px-3 py-2">{deviceLabel(device)}</td>
+                <td className="px-3 py-2">{quote.grade}</td>
+                <td className="px-3 py-2 tabular-nums">{formatCents(quote.priceCents)}</td>
+                <td className="px-3 py-2">
+                  {quote.status === "quoted" && isQuoteExpired(quote.expiresAt) ? "expired" : quote.status}
+                </td>
+                <td className="px-3 py-2">{quote.customerEmail ?? "-"}</td>
+                <td className="px-3 py-2 text-muted">{formatDate(quote.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length === 0 ? <p className="text-muted">No quotes match.</p> : null}
+    </>
+  );
+}
