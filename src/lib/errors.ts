@@ -9,6 +9,17 @@ export class DomainError extends Error {
   }
 }
 
+/** A change is valid but risky: the caller must resubmit with explicit confirmation. Nothing was saved. */
+export class ConfirmationRequiredError extends DomainError {
+  constructor(
+    message: string,
+    readonly details: { oldCents: number; newCents: number; percent: number | undefined },
+  ) {
+    super("CONFIRMATION_REQUIRED", message);
+    this.name = "ConfirmationRequiredError";
+  }
+}
+
 /** Turns any thrown value into a user-safe message; unexpected errors are logged, not shown. */
 export function toUserMessage(error: unknown, context: string): string {
   if (error instanceof DomainError) return error.message;

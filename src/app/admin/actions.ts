@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { endAdminSession, requireAdmin, startAdminSession } from "@/lib/auth";
-import { toUserMessage } from "@/lib/errors";
+import { ConfirmationRequiredError, toUserMessage } from "@/lib/errors";
 import { updateBasePrice, updateGradeMultiplier } from "@/server/pricing-admin";
 
-export type AdminFormState = { error?: string; ok?: string };
+export type PriceConfirmation = { oldCents: number; newCents: number; percent?: number };
+export type AdminFormState = { error?: string; ok?: string; confirm?: PriceConfirmation };
 
 export async function loginAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
   const passcode = String(formData.get("passcode") ?? "");
@@ -26,8 +27,13 @@ export async function updateBasePriceAction(_prev: AdminFormState, formData: For
     await updateBasePrice(await getDb(), {
       deviceId: formData.get("deviceId") as string,
       basePriceDollars: formData.get("basePriceDollars") as string,
+      confirmed: formData.get("confirm") === "true",
     });
   } catch (error) {
+    if (error instanceof ConfirmationRequiredError) {
+      const { oldCents, newCents, percent } = error.details;
+      return { confirm: { oldCents, newCents, percent } };
+    }
     return { error: toUserMessage(error, "updateBasePriceAction") };
   }
   revalidatePath("/admin/pricing");

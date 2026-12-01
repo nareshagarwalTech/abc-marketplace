@@ -5,8 +5,52 @@ import {
   calculateQuotePriceCents,
   daysUntilExpiry,
   isQuoteExpired,
+  percentChange,
   quoteExpiresAt,
+  requiresPriceConfirmation,
 } from "./pricing";
+
+describe("requiresPriceConfirmation", () => {
+  it("AC1: a drop from $290 to $29 (-90%) requires confirmation", () => {
+    expect(requiresPriceConfirmation(29_000, 2_900)).toBe(true);
+  });
+
+  it("AC4: exactly 25% up or down does not require confirmation", () => {
+    expect(requiresPriceConfirmation(20_000, 25_000)).toBe(false); // +25%
+    expect(requiresPriceConfirmation(20_000, 15_000)).toBe(false); // -25%
+    expect(requiresPriceConfirmation(29_000, 36_200)).toBe(false); // +24.83%
+    expect(requiresPriceConfirmation(29_000, 36_250)).toBe(false); // exactly +25%
+    expect(requiresPriceConfirmation(29_000, 21_800)).toBe(false); // -24.83%
+    expect(requiresPriceConfirmation(29_000, 21_750)).toBe(false); // exactly -25%
+  });
+
+  it("AC5: more than 25% up or down requires confirmation", () => {
+    expect(requiresPriceConfirmation(20_000, 25_100)).toBe(true);
+    expect(requiresPriceConfirmation(20_000, 14_900)).toBe(true);
+    expect(requiresPriceConfirmation(29_000, 36_300)).toBe(true); // +25.17%
+    expect(requiresPriceConfirmation(29_000, 21_700)).toBe(true); // -25.17%
+  });
+
+  it("does not require confirmation when the price is unchanged", () => {
+    expect(requiresPriceConfirmation(20_000, 20_000)).toBe(false);
+  });
+
+  it("edge case: from a current price of 0, any positive price requires confirmation but 0 to 0 does not", () => {
+    expect(requiresPriceConfirmation(0, 100)).toBe(true);
+    expect(requiresPriceConfirmation(0, 0)).toBe(false);
+  });
+});
+
+describe("percentChange", () => {
+  it("returns the signed percentage with one decimal", () => {
+    expect(percentChange(29_000, 2_900)).toBe(-90);
+    expect(percentChange(20_000, 25_100)).toBe(25.5);
+  });
+
+  it("returns undefined when the current price is 0", () => {
+    expect(percentChange(0, 500)).toBeUndefined();
+  });
+});
 
 describe("calculateQuotePriceCents", () => {
   it("applies the grade multiplier to the base price", () => {

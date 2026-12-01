@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
 import { devices } from "@/db/schema";
 import { SEED_DEVICES } from "@/db/seed";
-import { DomainError } from "@/lib/errors";
+import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
 import { createTestDb } from "@/test/db";
 import { getGradeMultipliers, listActiveDevices } from "./catalog";
 import { searchOpenListings } from "./listings";
@@ -68,6 +68,90 @@ describe("pricing admin", () => {
   it("rejects fat-finger prices above the cap", async () => {
     const [device] = await db.select().from(devices).limit(1);
     await expect(updateBasePrice(db, { deviceId: device.id, basePriceDollars: 99_999 })).rejects.toThrow();
+  });
+
+  async function deviceWithPrice(cents: number) {
+    const [device] = await db.select().from(devices).limit(1);
+    await db.update(devices).set({ basePriceCents: cents }).where(eq(devices.id, device.id));
+    return device.id;
+  }
+  async function priceOf(id: number) {
+    const [row] = await db.select().from(devices).where(eq(devices.id, id));
+    return row.basePriceCents;
+  }
+
+  it("AC1/AC6: rejects a >25% change without the confirm flag and saves nothing", async () => {
+    const id = await deviceWithPrice(29_000);
+    const error = await updateBasePrice(db, { deviceId: id, basePriceDollars: 29 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ConfirmationRequiredError);
+    expect((error as ConfirmationRequiredError).details).toEqual({ oldCents: 29_000, newCents: 2_900, percent: -90 });
+    expect(await priceOf(id)).toBe(29_000);
+    // an explicit false is the same as no flag
+    await expect(updateBasePrice(db, { deviceId: id, basePriceDollars: 29, confirmed: false })).rejects.toBeInstanceOf(
+      ConfirmationRequiredError,
+    );
+    expect(await priceOf(id)).toBe(29_000);
+  });
+
+  it("AC2: saves a >25% change when confirmed, and new quotes use it", async () => {
+    const id = await deviceWithPrice(29_000);
+    await updateBasePrice(db, { deviceId: id, basePriceDollars: 29, confirmed: true });
+    expect(await priceOf(id)).toBe(2_900);
+    const quote = await createQuote(db, { deviceId: id, grade: "A" });
+    // $29 base x 100% grade A = $29, rounded down to whole dollars
+    expect(quote.priceCents).toBe(2_900);
+  });
+
+  it("AC4: saves without confirmation at exactly 25% and within it", async () => {
+    const id = await deviceWithPrice(20_000);
+    await updateBasePrice(db, { deviceId: id, basePriceDollars: 250 }); // +25%
+    expect(await priceOf(id)).toBe(25_000);
+    await updateBasePrice(db, { deviceId: id, basePriceDollars: 200 }); // -20%
+    await updateBasePrice(db, { deviceId: id, basePriceDollars: 150 }); // -25%
+    expect(await priceOf(id)).toBe(15_000);
+
+    const id2 = await deviceWithPrice(29_000);
+    await updateBasePrice(db, { deviceId: id2, basePriceDollars: 362 }); // +24.8%
+    expect(await priceOf(id2)).toBe(36_200);
+    await updateBasePrice(db, { deviceId: id2, basePriceDollars: 290 });
+    await updateBasePrice(db, { deviceId: id2, basePriceDollars: 218 }); // -24.8%
+    expect(await priceOf(id2)).toBe(21_800);
+  });
+
+  it("AC5: requires confirmation just beyond 25%", async () => {
+    const id = await deviceWithPrice(20_000);
+    for (const dollars of [251, 149]) {
+      await expect(updateBasePrice(db, { deviceId: id, basePriceDollars: dollars })).rejects.toBeInstanceOf(
+        ConfirmationRequiredError,
+      );
+    }
+    const id2 = await deviceWithPrice(29_000);
+    for (const dollars of [363, 217]) {
+      await expect(updateBasePrice(db, { deviceId: id2, basePriceDollars: dollars })).rejects.toBeInstanceOf(
+        ConfirmationRequiredError,
+      );
+    }
+    expect(await priceOf(id)).toBe(20_000);
+    expect(await priceOf(id2)).toBe(29_000);
+  });
+
+  it("AC8: over-cap and invalid values give the validation error, not a confirmation", async () => {
+    const id = await deviceWithPrice(29_000);
+    for (const dollars of [2_001, "abc", -5]) {
+      const error = await updateBasePrice(db, { deviceId: id, basePriceDollars: dollars }).catch((e: unknown) => e);
+      expect(error).not.toBeInstanceOf(ConfirmationRequiredError);
+      expect(error).toBeInstanceOf(Error);
+    }
+    expect(await priceOf(id)).toBe(29_000);
+  });
+
+  it("edge case: from a current price of 0, a positive price needs confirmation and 0 to 0 does not", async () => {
+    const id = await deviceWithPrice(0);
+    await updateBasePrice(db, { deviceId: id, basePriceDollars: 0 });
+    const error = await updateBasePrice(db, { deviceId: id, basePriceDollars: 10 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ConfirmationRequiredError);
+    expect((error as ConfirmationRequiredError).details.percent).toBeUndefined();
+    expect(await priceOf(id)).toBe(0);
   });
 
   it("updates a grade multiplier as a percentage", async () => {

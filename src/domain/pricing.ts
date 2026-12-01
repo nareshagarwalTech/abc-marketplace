@@ -22,7 +22,25 @@ export const MIN_PAYOUT_CENTS = 500;
 
 export const MAX_MULTIPLIER_BPS = 10_000;
 
+/** A base price change larger than this many percent must be confirmed by staff (kb/features/admin-pricing.md). */
+export const PRICE_CONFIRMATION_THRESHOLD_PERCENT = 25;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * True when the new base price differs from the current one by MORE than the threshold (exactly 25% is allowed).
+ * Integer cents only, so there is no floating point rounding at the boundary.
+ * A current price of 0 has no meaningful percentage: any positive new price needs confirmation, 0 to 0 does not.
+ */
+export function requiresPriceConfirmation(oldCents: number, newCents: number): boolean {
+  return Math.abs(newCents - oldCents) * 100 > oldCents * PRICE_CONFIRMATION_THRESHOLD_PERCENT;
+}
+
+/** Signed percentage change for display, one decimal place. Undefined when the current price is 0. */
+export function percentChange(oldCents: number, newCents: number): number | undefined {
+  if (oldCents === 0) return undefined;
+  return Math.round(((newCents - oldCents) * 1000) / oldCents) / 10;
+}
 
 /**
  * Quote price = base price x grade multiplier, rounded DOWN to a whole dollar.
