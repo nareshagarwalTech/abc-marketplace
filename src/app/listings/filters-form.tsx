@@ -1,5 +1,6 @@
 "use client";
 
+import { Filter } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { FormEvent, ReactNode } from "react";
 import { GRADES } from "@/domain/pricing";
@@ -31,7 +32,7 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
       method="get"
       action="/listings"
       onSubmit={applyFilters}
-      className="flex flex-wrap items-end gap-3"
+      className="card flex flex-wrap items-end gap-3 p-4"
       aria-label="Filter lots"
     >
       <div>
@@ -59,6 +60,7 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
         </select>
       </div>
       <button type="submit" className="btn">
+        <Filter size={15} aria-hidden="true" />
         Apply
       </button>
       {children}

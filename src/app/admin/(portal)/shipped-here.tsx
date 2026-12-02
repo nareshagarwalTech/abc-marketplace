@@ -1,3 +1,4 @@
+import { Bot } from "lucide-react";
 import { connection } from "next/server";
 import { formatDate } from "@/lib/money";
 import { SCREEN_MODULES, getShipped } from "@/server/shipped";
@@ -11,17 +12,20 @@ export async function ShippedHere({ screen }: { screen: string }) {
   if (!here.length) return null;
   return (
     <aside
-      className="rounded-md border border-line bg-surface px-3 py-2 text-xs text-muted"
+      className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-xs text-muted"
       data-testid="built-by-claude"
     >
-      <span className="font-medium text-foreground">Built by Claude on this screen: </span>
-      {here.map((i, n) => (
-        <span key={i.key ?? i.title}>
-          {n ? " · " : ""}
-          <span className="font-mono">{i.key}</span> {i.title} (asked by {i.requestedBy}
-          {i.mergedAt ? `, shipped ${formatDate(new Date(i.mergedAt))}` : ""})
-        </span>
-      ))}
+      <Bot size={15} className="mt-px shrink-0 text-brand" aria-hidden="true" />
+      <span>
+        <span className="font-medium text-foreground">Built by Claude on this screen: </span>
+        {here.map((i, n) => (
+          <span key={i.key ?? i.title}>
+            {n ? " · " : ""}
+            <span className="font-mono">{i.key}</span> {i.title} (asked by {i.requestedBy}
+            {i.mergedAt ? `, shipped ${formatDate(new Date(i.mergedAt))}` : ""})
+          </span>
+        ))}
+      </span>
     </aside>
   );
 }

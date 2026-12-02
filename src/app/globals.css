@@ -9,6 +9,8 @@
   --brand: #0b6e4f;
   --brand-contrast: #ffffff;
   --danger: #b42318;
+  --warning: #b54708;
+  --info: #175cd3;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +23,8 @@
     --brand: #3fbf8f;
     --brand-contrast: #06140f;
     --danger: #f97066;
+    --warning: #fdb022;
+    --info: #84caff;
   }
 }
 
@@ -33,6 +37,8 @@
   --color-brand: var(--brand);
   --color-brand-contrast: var(--brand-contrast);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -59,6 +65,21 @@ body {
   .icon-tile {
     @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand;
   }
+  /* Status pill: tinted background and coloured icon; the text keeps the normal text colour for AA contrast. */
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground;
+  }
+  /* A grade's colour-coded icon (A green, B blue, C amber, D red). */
+  .grade-chip {
+    @apply inline-flex size-5 shrink-0 items-center justify-center rounded-md;
+  }
+  /* Header link: icon + label; the current section gets a tinted background. */
+  .nav-link {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-muted transition-colors hover:bg-background hover:text-foreground;
+  }
+  .nav-link-active {
+    @apply bg-brand/10 font-medium text-brand;
+  }
   .label {
     @apply mb-1 block text-sm font-medium;
   }
@@ -81,4 +102,49 @@ body {
   .step-current {
     animation: none;
   }
+}
+
+.pill-brand,
+.grade-A {
+  --tone: var(--brand);
+}
+.pill-info,
+.grade-B {
+  --tone: var(--info);
+}
+.pill-warning,
+.grade-C {
+  --tone: var(--warning);
+}
+.pill-danger,
+.grade-D {
+  --tone: var(--danger);
+}
+.pill-neutral {
+  --tone: var(--muted);
+}
+.pill,
+.grade-chip {
+  border-color: color-mix(in srgb, var(--tone) 35%, transparent);
+  background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+}
+.pill svg,
+.grade-chip {
+  color: var(--tone);
+}
+
+/* Table header row: a quiet tint so long tables are easier to scan. */
+.table-head {
+  background: color-mix(in srgb, var(--muted) 6%, var(--surface));
+}
+.table-zebra tbody tr:hover {
+  background: color-mix(in srgb, var(--brand) 4%, var(--surface));
+}
+
+/* Scrolls sideways (the phone header) without showing a scrollbar line. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

@@ -1,3 +1,4 @@
+import { LifeBuoy } from "lucide-react";
 import { connection } from "next/server";
 import { getEnv } from "@/lib/env";
 
@@ -14,8 +15,9 @@ export async function HelpLink() {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="nav-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
+        <LifeBuoy size={15} aria-hidden="true" />
         Help<span className="sr-only"> (opens in a new tab)</span>
       </a>
     </li>

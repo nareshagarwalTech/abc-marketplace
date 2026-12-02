@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, Send } from "lucide-react";
 import { useActionState } from "react";
 import { enquireAction, type EnquiryState } from "../../actions";
 
@@ -7,7 +8,8 @@ export function EnquiryForm({ listingId, max }: { listingId: number; max: number
   const [state, formAction, pending] = useActionState<EnquiryState, FormData>(enquireAction, {});
   if (state.sent) {
     return (
-      <p role="status" className="card text-sm">
+      <p role="status" className="card flex items-start gap-3 text-sm">
+        <CircleCheck size={20} className="shrink-0 text-brand" aria-hidden="true" />
         Thanks, we&apos;ve got your enquiry. Our wholesale team will be in touch.
       </p>
     );
@@ -45,6 +47,7 @@ export function EnquiryForm({ listingId, max }: { listingId: number; max: number
         </p>
       ) : null}
       <button type="submit" className="btn" disabled={pending}>
+        <Send size={15} aria-hidden="true" />
         {pending ? "Sending…" : "Send enquiry"}
       </button>
     </form>
