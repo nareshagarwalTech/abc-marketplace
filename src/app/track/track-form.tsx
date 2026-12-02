@@ -1,5 +1,6 @@
 "use client";
 
+import { Banknote, Check, ClipboardCheck, PackageOpen, ScanSearch, Search, type LucideIcon } from "lucide-react";
 import { useActionState } from "react";
 import { formatCents } from "@/lib/money";
 import { trackAction, type TrackState } from "../quote/actions";
@@ -9,6 +10,13 @@ const STATUS_TEXT: Record<string, string> = {
   received: "Your device has arrived. We'll grade it soon.",
   graded: "Your device has been graded. Payment is on its way.",
   paid: "You've been paid. Thank you!",
+};
+
+const STEP_ICON: Record<string, LucideIcon> = {
+  Accepted: ClipboardCheck,
+  Received: PackageOpen,
+  Graded: ScanSearch,
+  Paid: Banknote,
 };
 
 export function TrackForm() {
@@ -35,6 +43,7 @@ export function TrackForm() {
           </p>
         ) : null}
         <button type="submit" className="btn" disabled={pending}>
+          <Search size={16} aria-hidden="true" />
           {pending ? "Looking…" : "Track"}
         </button>
       </form>
@@ -47,16 +56,44 @@ export function TrackForm() {
             </h2>
             <p className="text-sm">{STATUS_TEXT[r.status] ?? r.status}</p>
           </div>
-          <ol className="grid grid-cols-4 gap-2 text-center text-xs">
-            {r.steps.map((s) => (
-              <li key={s.label} className={`rounded-md border p-2 ${s.at ? "border-brand" : "border-line text-muted"}`}>
-                <span className="block font-medium">
-                  {s.at ? "✓ " : ""}
-                  {s.label}
-                </span>
-                <span className="block">{s.at ?? "Not yet"}</span>
-              </li>
-            ))}
+          <ol className="grid grid-cols-4 text-center text-xs" aria-label="Progress">
+            {r.steps.map((s, i) => {
+              const Icon = STEP_ICON[s.label] ?? Check;
+              const done = Boolean(s.at);
+              // The next step after the last done one is where the trade-in is now (unless it is all done).
+              const current = !done && (i === 0 || Boolean(r.steps[i - 1].at));
+              return (
+                <li key={s.label} className="relative flex flex-col items-center gap-1.5 px-1">
+                  {i > 0 ? (
+                    <span
+                      className={`absolute right-1/2 top-5 h-0.5 w-full -translate-y-1/2 ${done ? "bg-brand" : "bg-line"}`}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <span
+                    className={`relative z-10 inline-flex size-10 items-center justify-center rounded-full border-2 ${
+                      done
+                        ? "border-brand bg-brand text-brand-contrast"
+                        : current
+                          ? "step-current border-brand bg-surface text-brand"
+                          : "border-line bg-surface text-muted"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {done ? <Check size={18} /> : <Icon size={18} />}
+                  </span>
+                  <span className={`block font-medium ${done || current ? "" : "text-muted"}`}>
+                    {done ? (
+                      <span className="sr-only">Done: </span>
+                    ) : current ? (
+                      <span className="sr-only">Now: </span>
+                    ) : null}
+                    {s.label}
+                  </span>
+                  <span className="block text-muted">{s.at ?? (current ? "In progress" : "Not yet")}</span>
+                </li>
+              );
+            })}
           </ol>
           <p className="text-sm">
             Quoted {formatCents(r.priceCents)}

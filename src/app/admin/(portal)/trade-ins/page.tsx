@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Banknote, PackageOpen, ScanSearch, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -37,7 +38,7 @@ async function Queues() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      <Column title="Waiting for the device" count={section("accepted").length}>
+      <Column icon={PackageOpen} title="Waiting for the device" count={section("accepted").length}>
         {section("accepted").map(({ quote, device }) => (
           <Card
             key={quote.id}
@@ -49,7 +50,7 @@ async function Queues() {
           </Card>
         ))}
       </Column>
-      <Column title="Received, to grade" count={section("received").length}>
+      <Column icon={ScanSearch} title="Received, to grade" count={section("received").length}>
         {section("received").map(({ quote, device }) => (
           <Card
             key={quote.id}
@@ -61,7 +62,7 @@ async function Queues() {
           </Card>
         ))}
       </Column>
-      <Column title="Graded, to pay" count={section("graded").length}>
+      <Column icon={Banknote} title="Graded, to pay" count={section("graded").length}>
         {section("graded").map(({ quote, device }) => (
           <Card
             key={quote.id}
@@ -77,10 +78,23 @@ async function Queues() {
   );
 }
 
-function Column({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+function Column({
+  icon: Icon,
+  title,
+  count,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  count: number;
+  children: React.ReactNode;
+}) {
   return (
-    <section aria-label={title} className="space-y-2">
-      <h2 className="font-medium">
+    <section aria-label={title} className="space-y-2 rounded-xl border border-line bg-background/60 p-2">
+      <h2 className="flex items-center gap-2 px-1 font-medium">
+        <span className="icon-tile size-7" aria-hidden="true">
+          <Icon size={15} />
+        </span>
         {title} <span className="text-sm text-muted">({count})</span>
       </h2>
       <ul className="max-h-[70vh] space-y-2 overflow-y-auto pr-1">{children}</ul>
