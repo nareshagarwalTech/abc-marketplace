@@ -45,10 +45,10 @@ test.describe("Help link (HELP_CHAT_URL set)", () => {
     const help = page.getByRole("link", { name: "Help (opens in a new tab)" });
     await expect(help).toBeVisible();
 
-    // Tab order: skip link, logo, Get a quote, Wholesale, Admin, Help, then the page content.
+    // Tab order: skip link, logo, Get a quote, Track my trade-in, Wholesale, Staff portal, Help, then the page content.
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
-    for (const name of ["ABC Co", "Get a quote", "Wholesale", "Admin"]) {
+    for (const name of ["ABC Co", "Get a quote", "Track my trade-in", "Wholesale", "Staff portal"]) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("banner").getByRole("link", { name, exact: true })).toBeFocused();
     }
@@ -64,7 +64,7 @@ test.describe("Help link (HELP_CHAT_URL set)", () => {
     const help = page.getByRole("banner").getByRole("link", { name: /^Help/ });
     await expect(help).toBeVisible();
 
-    await page.getByRole("banner").getByRole("link", { name: "Admin", exact: true }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Staff portal", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);
     await expect(help).toHaveCount(0);
 
@@ -75,7 +75,7 @@ test.describe("Help link (HELP_CHAT_URL set)", () => {
 
   test("AC5: admin sign-in and pricing pages have no Help link", async ({ page }) => {
     await page.goto("/admin/login");
-    await expect(page.getByRole("heading", { name: "Admin sign-in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Staff portal" })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Help/ })).toHaveCount(0);
     await expectAccessible(page);
 
