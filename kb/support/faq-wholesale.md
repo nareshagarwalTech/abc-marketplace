@@ -17,7 +17,7 @@ Businesses that buy graded devices in bulk, such as repair shops and resellers.
 
 ## How do I see what's available?
 
-Open **Wholesale** to see every open lot with its grade, quantity and unit price. You can filter by brand and grade. A line above the list tells you how many open lots match your filters, so you can
+Open **Wholesale** to see every open lot with its grade, quantity and unit price. Each grade is shown with a short description, for example "C – Heavy wear". You can filter by brand and grade. A line above the list tells you how many open lots match your filters, so you can
 see at a glance whether it's worth scrolling or changing the filters.
 
 ## What does the "New" label mean?

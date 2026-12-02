@@ -18,6 +18,21 @@ test.describe("Wholesale lots", () => {
     await expect(rows.first()).toContainText("Samsung Galaxy S22 128GB");
   });
 
+  test("AC1: Grade column shows the letter and its label", async ({ page }) => {
+    await page.goto("/listings?grade=C");
+    const rows = page.getByTestId("listing-row");
+    await expect(rows.first()).toBeVisible();
+    for (const row of await rows.all()) {
+      await expect(row).toContainText("C – Heavy wear");
+    }
+  });
+
+  test("AC3: wholesale page with grade labels passes the accessibility check", async ({ page }) => {
+    await page.goto("/listings");
+    await expect(page.getByRole("cell", { name: "A – Like new" }).first()).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test("ignores invalid filter values", async ({ page }) => {
     await page.goto("/listings?grade=Z");
     await expect(page.getByTestId("listing-row").first()).toBeVisible();
@@ -46,7 +61,7 @@ test.describe("Wholesale lots", () => {
     // Open Apple grade A lots only; the recent sold iPhone 14 256GB lot is not shown. The demo business data
     // (src/db/demo-data.ts) adds more Apple lots on other models, so check the base seed's three lots, not a total.
     await expect(rows.first()).toBeVisible();
-    for (const grade of await rows.locator("td:nth-child(2)").allTextContents()) expect(grade.trim()).toBe("A");
+    for (const grade of await rows.locator("td:nth-child(2)").allTextContents()) expect(grade.trim()).toMatch(/^A\b/);
     await expect(page.getByText("iPhone 14 256GB")).toHaveCount(0);
 
     const labels = (await rows.locator("td:first-child").allTextContents()).map((t) => t.replace(/New$/, "").trim());

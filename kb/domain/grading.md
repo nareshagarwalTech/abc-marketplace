@@ -20,5 +20,6 @@ related: [domain.trade-in-quotes, support.faq-trade-in, glossary]
 
 - Multipliers are configurable by the pricing team in the **pricing admin** (`features/admin-pricing.md`).
   Stored in basis points (`grade_multipliers.multiplier_bps`, 10000 = 100%). Admin edits whole percentages 0–100.
-- Grade labels shown to customers come from `GRADE_LABELS` in `src/domain/pricing.ts`.
+- Grade labels shown to customers come from `GRADE_LABELS` in `src/domain/pricing.ts`. The quote form and the
+  wholesale lots table (`formatGradeWithLabel`, e.g. "C – Heavy wear") both use it, so they cannot differ.
 - Devices that are activation-locked or reported stolen are **not graded**. They are rejected and returned.

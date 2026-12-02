@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  GRADES,
+  GRADE_LABELS,
   MIN_PAYOUT_CENTS,
   QUOTE_VALIDITY_DAYS,
   calculateQuotePriceCents,
   daysUntilExpiry,
+  formatGradeWithLabel,
   isQuoteExpired,
   percentChange,
   quoteExpiresAt,
@@ -97,5 +100,17 @@ describe("quote expiry", () => {
     const expires = quoteExpiresAt(created);
     expect(daysUntilExpiry(expires, created)).toBe(14);
     expect(daysUntilExpiry(expires, new Date("2026-12-20T00:00:00Z"))).toBe(0);
+  });
+});
+
+describe("formatGradeWithLabel", () => {
+  it('AC1: shows the letter and its label, e.g. "C – Heavy wear"', () => {
+    expect(formatGradeWithLabel("C")).toBe("C – Heavy wear");
+  });
+
+  it("AC2: builds every grade from GRADE_LABELS, the source the quote form uses", () => {
+    for (const grade of GRADES) {
+      expect(formatGradeWithLabel(grade)).toBe(`${grade} – ${GRADE_LABELS[grade]}`);
+    }
   });
 });
