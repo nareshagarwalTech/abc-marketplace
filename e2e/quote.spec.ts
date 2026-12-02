@@ -17,6 +17,31 @@ test.describe("Trade-in quote", () => {
     await expectAccessible(page);
   });
 
+  test("the price updates live before submitting, and ?device preselects a phone", async ({ page }) => {
+    await page.goto("/quote");
+    await page.getByLabel("Device").selectOption({ label: "Apple iPhone 14 128GB" });
+    await expect(page.getByTestId("live-price")).toContainText("Up to $290");
+    await page.getByText("Grade B").click();
+    await expect(page.getByTestId("live-price")).toContainText("$232"); // same rule as the server: $290 x 80%
+
+    const deviceId = await page.getByLabel("Device").inputValue();
+    await page.goto(`/quote?device=${deviceId}`);
+    await expect(page.getByLabel("Device")).toHaveValue(deviceId);
+    await expect(page.getByRole("button", { name: "Apple", pressed: true })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("home page shows popular phones that link to a preselected quote", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Popular phones we buy" })).toBeVisible();
+    const first = page.getByRole("link", { name: /^Get a price for / }).first();
+    await expect(first).toContainText("Up to $");
+    await first.click();
+    await expect(page).toHaveURL(/\/quote\?device=\d+$/);
+    await expect(page.getByLabel("Device")).not.toHaveValue("");
+    await expectAccessible(page);
+  });
+
   test("asks for missing input instead of failing", async ({ page }) => {
     await page.goto("/quote");
     await page.getByRole("button", { name: "Get my price" }).click();

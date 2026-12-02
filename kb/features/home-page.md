@@ -1,0 +1,44 @@
+---
+id: features.home-page
+title: "Feature: home page and brand"
+audience: internal
+module: platform
+owner: platform-team
+status: current
+updated: 2026-12-02
+related: [features.quote-page, domain.grading, domain.payouts, support.faq-trade-in]
+---
+
+# Feature: home page and brand
+
+**What it does.** The home page sells the trade-in service: a hero with an instant-price form, ABC Co's promises,
+popular phones with their best price, how it works, a condition guide, payout options, common questions, and links
+to wholesale.
+
+| Item           | Location                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Page           | `src/app/page.tsx`                                                                         |
+| Hero form      | `QuoteForm` with `compact` (`src/app/quote/quote-form.tsx`): same action as the quote page |
+| Logo           | `src/components/brand/logo.tsx` (`LogoMark`, `Logo`), favicon `src/app/icon.svg`           |
+| Header, footer | `src/app/layout.tsx`, `src/app/site-nav.tsx`                                               |
+| Theme          | `src/app/globals.css` (`--brand`, `--brand-deep`, `--mint`, `--sun`)                       |
+
+**Rules**
+
+- **Popular phones** are the 8 active phones with the highest best price. The "Up to" price is
+  `bestOfferCents` (`src/domain/pricing.ts`): the highest grade price under the normal quote rule, so it is never
+  more than a customer can actually get. Phones whose best price is below the $5 minimum are left out. Each card
+  links to `/quote?device=<id>`.
+- **Promises and answers** must match the knowledge base: 14-day price lock, free shipping or partner-store drop-off,
+  payment within 2 business days of inspection by bank transfer or cheque, free recycling under $5, and a free return
+  if the customer doesn't accept a regraded price (`support.faq-trade-in`, `support.faq-payouts`). Don't add claims
+  the knowledge base doesn't state.
+- **Brand.** Logo: a phone inside a circular renew arrow. Colours: brand green, deep green for bold bands, mint for
+  soft fills, sun yellow for price highlights. Type: Plus Jakarta Sans, self-hosted by `next/font`.
+- The header's "Get a quote" link is styled as the main button; the header links' names and order are fixed by
+  `e2e/help-link.spec.ts`.
+
+## Not yet built
+
+- Real phone photos (cards use an icon).
+- Customer reviews.

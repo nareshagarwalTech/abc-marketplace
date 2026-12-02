@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   GRADES,
+  GRADE_DEFINITIONS,
   GRADE_LABELS,
   MIN_PAYOUT_CENTS,
   QUOTE_VALIDITY_DAYS,
+  bestOfferCents,
   calculateQuotePriceCents,
   daysUntilExpiry,
   formatGradeWithLabel,
@@ -112,5 +114,24 @@ describe("formatGradeWithLabel", () => {
     for (const grade of GRADES) {
       expect(formatGradeWithLabel(grade)).toBe(`${grade} – ${GRADE_LABELS[grade]}`);
     }
+  });
+});
+
+describe('best offer (home page "up to" price)', () => {
+  const defaults = { A: 10_000, B: 8_000, C: 5_500, D: 2_000 } as const;
+  it("is the highest grade price, using the quote rule (rounded down to a dollar)", () => {
+    expect(bestOfferCents(29_050, defaults)).toBe(29_000);
+  });
+  it("follows changed multipliers", () => {
+    expect(bestOfferCents(29_000, { ...defaults, A: 9_000 })).toBe(26_100);
+  });
+  it("is 0 when every grade is below the minimum payout", () => {
+    expect(bestOfferCents(400, defaults)).toBe(0);
+  });
+});
+
+describe("grade definitions", () => {
+  it("defines every grade", () => {
+    for (const g of GRADES) expect(GRADE_DEFINITIONS[g].length).toBeGreaterThan(10);
   });
 });

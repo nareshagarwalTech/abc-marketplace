@@ -14,6 +14,14 @@ export const GRADE_LABELS: Record<Grade, string> = {
   D: "Damaged / not working",
 };
 
+/** What each grade means, in the customer's words. Same definitions as kb/domain/grading.md; keep the two in sync. */
+export const GRADE_DEFINITIONS: Record<Grade, string> = {
+  A: "No visible scratches, battery health at least 85%, everything works",
+  B: "Light scratches on the body or screen, everything works",
+  C: "Deep scratches, dents or chipped corners, everything works",
+  D: "Cracked screen or back, or something doesn't work (camera, Face ID, charging)",
+};
+
 /** Grade letter with its customer-facing label, e.g. "C – Heavy wear". Shared so every screen shows the same text. */
 export function formatGradeWithLabel(grade: Grade): string {
   return `${grade} – ${GRADE_LABELS[grade]}`;
@@ -74,4 +82,12 @@ export function isQuoteExpired(expiresAt: Date, now: Date = new Date()): boolean
 /** Whole days left before expiry, never negative. */
 export function daysUntilExpiry(expiresAt: Date, now: Date = new Date()): number {
   return Math.max(0, Math.ceil((expiresAt.getTime() - now.getTime()) / DAY_MS));
+}
+
+/**
+ * The best price on offer for a device: its grade A price, used for "up to $X" on the home page.
+ * Uses the same rule as a real quote, so it is never higher than what a customer can actually get.
+ */
+export function bestOfferCents(basePriceCents: number, multipliers: Record<Grade, number>): number {
+  return Math.max(...GRADES.map((g) => calculateQuotePriceCents(basePriceCents, multipliers[g] ?? 0)));
 }
