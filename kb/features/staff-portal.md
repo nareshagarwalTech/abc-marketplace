@@ -22,6 +22,18 @@ work in one portal with a screen per department. The dashboard shows how the bus
 | Dashboard    | `src/app/admin/(portal)/page.tsx`, figures in `src/server/dashboard.ts`                         |
 | Tests        | `src/server/dashboard.test.ts`, `e2e/staff.spec.ts`                                             |
 
+## Asking for changes, and seeing what shipped
+
+- **Request a change** (portal header, `request-change.tsx`) opens the Citizen Development console at `/intake` as the
+  same person, with the current screen as context. The console's story agent drafts a story from it.
+- **What's new** (`/admin/whats-new`) lists stories Claude built and our team merged, with who asked and who approved,
+  read from the console's feed (`CONSOLE_URL/api/shipped`, `src/server/shipped.ts`). If the console can't be reached,
+  the page says so and everything else works.
+- **Built by Claude** notes on each screen (`shipped-here.tsx`) show shipped stories for that screen's modules.
+- **Help** in the customer header opens the console's help chat (`CONSOLE_URL/chat`).
+
+`CONSOLE_URL` (not a secret) defaults to the deployed console.
+
 ## Dashboard figures
 
 - **Quotes, last 7 days** and the change against the week before.

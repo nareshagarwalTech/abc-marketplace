@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "abc-kb": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "../citizen-dev-agent/packages/kb/src/mcp-server.ts", "--kb", "kb"]
+    }
+  }
+}

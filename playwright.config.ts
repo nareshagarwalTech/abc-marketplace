@@ -25,6 +25,8 @@ export default defineConfig({
         env: {
           ABC_ALLOW_DEV_SECRETS: "1",
           ABC_INSECURE_COOKIES: "1",
+          // Unreachable on purpose: the app must work when the Citizen Development console is down.
+          CONSOLE_URL: "http://127.0.0.1:9",
         },
       },
 });

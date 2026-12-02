@@ -10,6 +10,23 @@ test.describe("Staff portal", () => {
     await expectAccessible(page);
   });
 
+  test("Request a change opens the console as the same person, with the screen as context", async ({ page }) => {
+    await signInAsAdmin(page, "priya", "/admin/pricing");
+    const href = await page.getByTestId("request-change").getAttribute("href");
+    const url = new URL(href!);
+    expect(url.pathname).toBe("/intake");
+    expect(url.searchParams.get("as")).toBe("priya");
+    expect(url.searchParams.get("screen")).toBe("/admin/pricing");
+    expect(url.searchParams.get("label")).toBe("Pricing");
+  });
+
+  test("What's new says so when the console can't be reached", async ({ page }) => {
+    await signInAsAdmin(page, "sam", "/admin/whats-new");
+    await expect(page.getByRole("heading", { name: "What's new" })).toBeVisible();
+    await expect(page.getByText("couldn't be reached")).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test("the portal is closed to visitors", async ({ page }) => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login$/);

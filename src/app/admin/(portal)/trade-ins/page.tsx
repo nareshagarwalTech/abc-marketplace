@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ShippedHere } from "../shipped-here";
 import { getDb } from "@/db/client";
 import { requireAdmin } from "@/lib/auth";
 import { formatCents, formatDate } from "@/lib/money";
@@ -18,6 +19,9 @@ export default function TradeInsPage() {
         <h1 className="text-2xl font-semibold">Trade-ins</h1>
         <p className="text-sm text-muted">Operations: book devices in, grade them, release payment. Oldest first.</p>
       </div>
+      <Suspense fallback={null}>
+        <ShippedHere screen="/admin/trade-ins" />
+      </Suspense>
       <Suspense fallback={<p className="text-muted">Loading trade-ins…</p>}>
         <Queues />
       </Suspense>
