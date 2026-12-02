@@ -4,11 +4,12 @@ import type { Db } from "@/db/client";
 import { devices } from "@/db/schema";
 import { DEMO_DEVICES } from "@/db/demo-data";
 import { SEED_DEVICES } from "@/db/seed";
+import { GRADES, calculateQuotePriceCents } from "@/domain/pricing";
 import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
 import { createTestDb } from "@/test/db";
 import { getGradeMultipliers, listActiveDevices } from "./catalog";
 import { isNewListing, searchOpenListings } from "./listings";
-import { updateBasePrice, updateGradeMultiplier } from "./pricing-admin";
+import { getPriceReport, updateBasePrice, updateGradeMultiplier } from "./pricing-admin";
 import { createQuote, getQuoteWithDevice } from "./quotes";
 
 let db: Db;
@@ -208,5 +209,75 @@ describe("pricing admin", () => {
   it("updates a grade multiplier as a percentage", async () => {
     await updateGradeMultiplier(db, { grade: "C", percent: 50 });
     expect((await getGradeMultipliers(db)).C).toBe(5_000);
+  });
+});
+
+describe("price report", () => {
+  // A fresh database so other suites' edits to prices, multipliers or active flags do not leak in.
+  let reportDb: Db;
+  beforeAll(async () => {
+    reportDb = await createTestDb();
+  });
+
+  type Rows = Awaited<ReturnType<typeof getPriceReport>>;
+  function row(rows: Rows, model: string, storageGb: number) {
+    const found = rows.find((r) => r.model === model && r.storageGb === storageGb);
+    if (!found) throw new Error(`no report row for ${model} ${storageGb}`);
+    return found;
+  }
+
+  it("AC1: has one row per active device with brand, model, storage, base price and a price per grade", async () => {
+    const rows = await getPriceReport(reportDb);
+    const active = await reportDb.select().from(devices).where(eq(devices.active, true));
+    expect(rows).toHaveLength(active.length); // base seed + demo business devices
+    const r = row(rows, "iPhone 14", 128);
+    expect(r.brand).toBe("Apple");
+    expect(r.basePriceCents).toBe(29_000);
+    expect(Object.keys(r.pricesCents).sort()).toEqual([...GRADES]);
+  });
+
+  it("AC2: iPhone 14 128GB at $290 with default multipliers is A $290, B $232, C $159, D $58", async () => {
+    const r = row(await getPriceReport(reportDb), "iPhone 14", 128);
+    // 290 x 100% = 290; x 80% = 232; x 55% = 159.50 -> 159 (rounded down); x 20% = 58
+    expect(r.pricesCents).toEqual({ A: 29_000, B: 23_200, C: 15_900, D: 5_800 });
+  });
+
+  it("matches calculateQuotePriceCents for every device and grade", async () => {
+    const multipliers = await getGradeMultipliers(reportDb);
+    for (const r of await getPriceReport(reportDb)) {
+      for (const g of GRADES) {
+        expect(r.pricesCents[g]).toBe(calculateQuotePriceCents(r.basePriceCents, multipliers[g]));
+      }
+    }
+  });
+
+  it("AC3: a price below the $5 minimum is 0 (recycle only)", async () => {
+    const [device] = await reportDb.select().from(devices).where(eq(devices.model, "Pixel 7")).limit(1);
+    await updateBasePrice(reportDb, { deviceId: device.id, basePriceDollars: 20, confirmed: true });
+    const r = row(await getPriceReport(reportDb), "Pixel 7", 128);
+    // 20 x 20% = $4 < $5
+    expect(r.pricesCents.D).toBe(0);
+    expect(r.pricesCents.A).toBe(2_000);
+  });
+
+  it("AC4: reflects a changed base price and a changed multiplier", async () => {
+    const [device] = await reportDb.select().from(devices).where(eq(devices.model, "Galaxy S22")).limit(1);
+    await updateBasePrice(reportDb, { deviceId: device.id, basePriceDollars: 200, confirmed: true });
+    await updateGradeMultiplier(reportDb, { grade: "B", percent: 50 });
+    const r = row(await getPriceReport(reportDb), "Galaxy S22", 128);
+    expect(r.basePriceCents).toBe(20_000);
+    expect(r.pricesCents.B).toBe(10_000); // 200 x 50%
+    await updateGradeMultiplier(reportDb, { grade: "B", percent: 80 });
+  });
+
+  it("excludes inactive devices", async () => {
+    await reportDb.update(devices).set({ active: false }).where(eq(devices.model, "Pixel 8"));
+    const rows = await getPriceReport(reportDb);
+    expect(rows.some((r) => r.model === "Pixel 8")).toBe(false);
+  });
+
+  it("AC7: returns no rows when there are no active devices", async () => {
+    await reportDb.update(devices).set({ active: false });
+    expect(await getPriceReport(reportDb)).toEqual([]);
   });
 });

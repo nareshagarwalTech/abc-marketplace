@@ -2,8 +2,16 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
 import { devices, gradeMultipliers } from "@/db/schema";
-import { GRADES, MAX_MULTIPLIER_BPS, percentChange, requiresPriceConfirmation } from "@/domain/pricing";
+import {
+  GRADES,
+  MAX_MULTIPLIER_BPS,
+  calculateQuotePriceCents,
+  percentChange,
+  requiresPriceConfirmation,
+  type Grade,
+} from "@/domain/pricing";
 import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
+import { getGradeMultipliers, listActiveDevices } from "./catalog";
 
 /** Upper bound protects against fat-finger prices (e.g. an extra zero). */
 export const MAX_BASE_PRICE_CENTS = 200_000;
@@ -62,4 +70,34 @@ export async function updateGradeMultiplier(db: Db, input: z.input<typeof update
     .update(gradeMultipliers)
     .set({ multiplierBps: percent * 100, updatedAt: new Date() })
     .where(eq(gradeMultipliers.grade, grade));
+}
+
+export type PriceReportRow = {
+  id: number;
+  brand: string;
+  model: string;
+  storageGb: number;
+  basePriceCents: number;
+  /** Quote price per grade in cents; 0 means "recycle only" (below the minimum payout). */
+  pricesCents: Record<Grade, number>;
+};
+
+/**
+ * Read-only report: what a customer would be offered for each active device at each grade, using the same
+ * calculation as quotes (kb/domain/trade-in-quotes.md) and the current multipliers.
+ */
+export async function getPriceReport(db: Db): Promise<PriceReportRow[]> {
+  const [activeDevices, multipliers] = await Promise.all([listActiveDevices(db), getGradeMultipliers(db)]);
+  return activeDevices.map((d) => {
+    const pricesCents = {} as Record<Grade, number>;
+    for (const g of GRADES) pricesCents[g] = calculateQuotePriceCents(d.basePriceCents, multipliers[g] ?? 0);
+    return {
+      id: d.id,
+      brand: d.brand,
+      model: d.model,
+      storageGb: d.storageGb,
+      basePriceCents: d.basePriceCents,
+      pricesCents,
+    };
+  });
 }

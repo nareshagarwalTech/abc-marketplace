@@ -21,6 +21,7 @@ new values immediately. Existing quotes keep their locked price.
 | Server Actions | `src/app/admin/actions.ts`, every action starts with `await requireAdmin()`                |
 | Business logic | `src/server/pricing-admin.ts`                                                              |
 | E2E tests      | `e2e/admin.spec.ts`                                                                        |
+| Price report   | `src/app/admin/(portal)/pricing/report/page.tsx`, data from `getPriceReport`               |
 
 **Guardrails**
 
@@ -43,6 +44,27 @@ new values immediately. Existing quotes keep their locked price.
 - Multipliers are whole percentages from 0 to 100.
 - The admin session is a signed http-only cookie valid for 8 hours. The demo uses a passcode; the production design
   uses SSO (`architecture/overview.md`).
+
+## Price report (read-only)
+
+`/admin/pricing/report` (linked as "Price report" from the pricing admin page) shows one row per **active** device:
+brand, model, storage, base price and the price a customer would be offered for grades A to D. It has no export and
+no edit controls, and it shows no price history or inactive devices.
+
+- **Access:** the page calls `await requireAdmin()` before reading data, so without a session it redirects to
+  `/admin/login` and no pricing data is rendered.
+- **Calculation:** `getPriceReport` in `src/server/pricing-admin.ts` reads active devices and the current
+  multipliers and calls `calculateQuotePriceCents` for every cell, so it matches quotes exactly (base price x
+  multiplier, rounded down to a whole dollar; see `domain/trade-in-quotes.md`). Nothing is stored; every load reads
+  current values, so base price or multiplier changes show on the next reload.
+- **Recycle only:** a result below the $5 minimum payout (calculated as 0) is shown as "Recycle only" instead of a price.
+- **Empty state:** with no active devices the page shows "There are no active devices to report on." instead of a table.
+- **Accessibility:** the table has a (screen-reader-only) caption, `th scope="col"` column headers and the model as a
+  row header.
+- Example with default multipliers: iPhone 14 128GB at $290 is A $290, B $232, C $159 (159.50 rounded down), D $58.
+- Test ids: `price-report` (table), `price-report-row`. Tests: `src/server/server.test.ts` ("price report"),
+  `e2e/price-report.spec.ts`. The empty state is covered at the data level only (no rows); e2e shares one database
+  so it cannot deactivate every device.
 
 ## Not yet built
 
