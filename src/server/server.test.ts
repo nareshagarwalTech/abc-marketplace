@@ -228,7 +228,8 @@ describe("price report", () => {
 
   it("AC1: has one row per active device with brand, model, storage, base price and a price per grade", async () => {
     const rows = await getPriceReport(reportDb);
-    expect(rows).toHaveLength(SEED_DEVICES.length);
+    const active = await reportDb.select().from(devices).where(eq(devices.active, true));
+    expect(rows).toHaveLength(active.length); // base seed + demo business devices
     const r = row(rows, "iPhone 14", 128);
     expect(r.brand).toBe("Apple");
     expect(r.basePriceCents).toBe(29_000);
