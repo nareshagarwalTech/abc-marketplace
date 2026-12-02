@@ -68,7 +68,7 @@ test.describe("Pricing admin", () => {
         .getAttribute("datetime");
     const before = { A: await stamp("A"), B: await stamp("B"), C: await stamp("C"), D: await stamp("D") };
 
-    // Grade C: no other e2e test reads it. (quote.spec.ts relies on grade B staying at 80%.)
+    // Grade C, restored to 55% at the end. (quote.spec.ts relies on grade B staying at 80%.)
     await page.getByLabel(/Grade C/).fill("60");
     await page
       .getByLabel(/Grade C/)
@@ -84,6 +84,15 @@ test.describe("Pricing admin", () => {
     expect(await stamp("A")).toBe(before.A);
     expect(await stamp("B")).toBe(before.B);
     expect(await stamp("D")).toBe(before.D);
+
+    // Put grade C back to the default 55%: journeys.spec.ts regrades a device to C and checks the paid price.
+    await page.getByLabel(/Grade C/).fill("55");
+    await page
+      .getByLabel(/Grade C/)
+      .locator("xpath=ancestor::form")
+      .getByRole("button", { name: "Save" })
+      .click();
+    await expect(page.getByRole("status").first()).toHaveText("Saved");
   });
 });
 
