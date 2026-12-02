@@ -5,7 +5,7 @@ audience: internal
 module: admin
 owner: platform-team
 status: current
-updated: 2026-12-01
+updated: 2026-12-02
 related: [features.staff-portal, domain.trade-in-quotes, domain.payouts, domain.wholesale-listings]
 ---
 
@@ -39,5 +39,6 @@ Tests: `src/server/trade-ins.test.ts`, `e2e/journeys.spec.ts`.
 
 - Support: emailing a customer their quote; extending a quote's validity (money: high risk).
 - Operations: photos attached to a regrade; bulk "mark received" for a delivery.
-- Wholesale: creating a lot in the portal; minimum order quantity per lot; CSV export of lots.
+- Wholesale: creating a lot in the portal; minimum order quantity per lot; a CSV export from the staff Wholesale lots
+  screen. (Buyers can already download open lots as CSV from `/listings`: see `features.listings-page`.)
 - Audit trail of who did each step (the session knows who is signed in; nothing records it yet).
