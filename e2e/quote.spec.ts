@@ -38,7 +38,9 @@ test.describe("Trade-in quote", () => {
     await expect(first).toContainText("Up to $");
     await first.click();
     await expect(page).toHaveURL(/\/quote\?device=\d+$/);
-    await expect(page.getByLabel("Device")).not.toHaveValue("");
+    // After a client-side navigation Next keeps the home page (and its hero form) hidden in the DOM, so scope to
+    // the quote form's own "Your phone" step.
+    await expect(page.getByRole("region", { name: "Your phone" }).getByLabel("Device")).not.toHaveValue("");
     await expectAccessible(page);
   });
 
