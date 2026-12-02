@@ -8,7 +8,7 @@ import { GRADES, calculateQuotePriceCents } from "@/domain/pricing";
 import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
 import { createTestDb } from "@/test/db";
 import { getGradeMultipliers, listActiveDevices, listGradeMultiplierRows } from "./catalog";
-import { isNewListing, searchOpenListings } from "./listings";
+import { buildOpenListingsCsv, isNewListing, searchOpenListings } from "./listings";
 import { getPriceReport, updateBasePrice, updateGradeMultiplier } from "./pricing-admin";
 import { createQuote, getQuoteWithDevice } from "./quotes";
 
@@ -106,6 +106,29 @@ describe("listings", () => {
     const rows = await searchOpenListings(db);
     expect(rows.every((r) => r.listing.status === "open")).toBe(true);
     expect(rows.some((r) => r.device.model === "iPhone 14" && r.device.storageGb === 256)).toBe(false);
+  });
+});
+
+describe("open lots CSV", () => {
+  it("AC1: has the agreed columns and one line per open lot", async () => {
+    const [header, ...lines] = (await buildOpenListingsCsv(db)).trimEnd().split("\r\n");
+    expect(header).toBe("Brand,Model,Storage (GB),Grade,Quantity,Unit price (USD)");
+    expect(lines).toHaveLength((await searchOpenListings(db)).length);
+    // Seed: iPhone 13 128GB, grade A, 40 units at 26500 cents.
+    expect(lines).toContain("Apple,iPhone 13,128,A,40,265.00");
+  });
+
+  it("AC2: contains only the lots matching the filters", async () => {
+    const [, ...lines] = (await buildOpenListingsCsv(db, { brand: "Samsung", grade: "B" })).trimEnd().split("\r\n");
+    // Seed: the only Samsung grade B lot is Galaxy S22 128GB, 80 units at 15900 cents.
+    expect(lines).toEqual(["Samsung,Galaxy S22,128,B,80,159.00"]);
+  });
+
+  it("AC4: has only the header row when no lot matches", async () => {
+    // Seed: Google has lots in grades A, B and C only.
+    expect(await buildOpenListingsCsv(db, { brand: "Google", grade: "D" })).toBe(
+      "Brand,Model,Storage (GB),Grade,Quantity,Unit price (USD)\r\n",
+    );
   });
 });
 
