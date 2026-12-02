@@ -42,7 +42,8 @@ test.describe("Price report", () => {
     await expect(cells.nth(4)).toHaveText("$232.00");
     await expect(cells.nth(5)).toHaveText("$159.00");
 
-    await expect(page.getByRole("button")).toHaveCount(0); // no export, save or edit controls
+    // No export, save or edit controls. The staff portal header's "Sign out" is the only button on the page.
+    await expect(page.getByRole("button").filter({ hasNotText: "Sign out" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /export|download|edit/i })).toHaveCount(0);
     await expect(page.getByRole("spinbutton")).toHaveCount(0);
     await expectAccessible(page);
