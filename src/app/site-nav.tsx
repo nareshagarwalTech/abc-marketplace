@@ -22,7 +22,7 @@ export function NavItems({ pathname }: { pathname: string }) {
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`nav-link ${active ? "nav-link-active" : ""}`}
+              className={href === "/quote" ? "nav-cta" : `nav-link ${active ? "nav-link-active" : ""}`}
             >
               <Icon size={15} aria-hidden="true" />
               {label}

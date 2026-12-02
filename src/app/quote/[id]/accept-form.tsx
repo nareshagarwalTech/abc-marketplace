@@ -1,16 +1,25 @@
 "use client";
 
+import { ArrowRight, Landmark, Mail } from "lucide-react";
 import { useActionState } from "react";
 import { acceptQuoteAction, type AcceptState } from "../actions";
+
+const PAYOUTS = [
+  { value: "bank_transfer", label: "Bank transfer", note: "Straight to your account", icon: Landmark },
+  { value: "cheque", label: "Cheque", note: "Posted to you", icon: Mail },
+] as const;
 
 export function AcceptForm({ quoteId }: { quoteId: string }) {
   const [state, formAction, pending] = useActionState<AcceptState, FormData>(acceptQuoteAction, {});
   if (state.accepted) return null; // the page re-renders with the accepted state
   return (
-    <form action={formAction} className="card space-y-4" aria-labelledby="accept-heading">
-      <h2 id="accept-heading" className="font-medium">
-        Accept this price
-      </h2>
+    <form action={formAction} className="card space-y-5 shadow-lg" aria-labelledby="accept-heading">
+      <div className="space-y-1">
+        <h2 id="accept-heading" className="text-lg font-bold">
+          Accept this price
+        </h2>
+        <p className="text-sm text-muted">It takes a few seconds. You can track your trade-in afterwards.</p>
+      </div>
       <input type="hidden" name="quoteId" value={quoteId} />
       <div>
         <label htmlFor="email" className="label">
@@ -21,13 +30,26 @@ export function AcceptForm({ quoteId }: { quoteId: string }) {
       </div>
       <fieldset>
         <legend className="label">How would you like to be paid?</legend>
-        <div className="space-y-1 text-sm">
-          <label className="flex items-center gap-2">
-            <input type="radio" name="payoutMethod" value="bank_transfer" defaultChecked /> Bank transfer
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" name="payoutMethod" value="cheque" /> Cheque
-          </label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {PAYOUTS.map(({ value, label, note, icon: Icon }) => (
+            <label
+              key={value}
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3 text-sm transition-colors hover:border-brand/50 has-[:checked]:border-brand has-[:checked]:bg-mint"
+            >
+              <input
+                type="radio"
+                name="payoutMethod"
+                value={value}
+                defaultChecked={value === "bank_transfer"}
+                className="accent-[var(--brand)]"
+              />
+              <Icon size={18} className="shrink-0 text-brand" aria-hidden="true" />
+              <span>
+                <span className="block font-semibold">{label}</span>
+                <span className="block text-xs text-muted">{note}</span>
+              </span>
+            </label>
+          ))}
         </div>
       </fieldset>
       {state.error ? (
@@ -35,8 +57,9 @@ export function AcceptForm({ quoteId }: { quoteId: string }) {
           {state.error}
         </p>
       ) : null}
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="btn btn-lg w-full" disabled={pending}>
         {pending ? "Accepting…" : "Accept and send my device"}
+        {pending ? null : <ArrowRight size={18} aria-hidden="true" />}
       </button>
     </form>
   );
