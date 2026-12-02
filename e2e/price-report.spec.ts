@@ -28,7 +28,9 @@ test.describe("Price report", () => {
     for (const name of ["Brand", "Model", "Storage", "Base price", /Grade A/, /Grade B/, /Grade C/, /Grade D/]) {
       await expect(table.getByRole("columnheader", { name })).toBeVisible();
     }
-    await expect(page.getByTestId("price-report-row")).toHaveCount(12); // one row per seeded active device
+    // One row per active device: the 12 base seed devices plus the demo business devices (src/db/demo-data.ts).
+    await expect(page.getByTestId("price-report-row").first()).toBeVisible();
+    expect(await page.getByTestId("price-report-row").count()).toBeGreaterThan(12);
 
     // Seed: iPhone 14 128GB base $290, multipliers A 100%, B 80%, C 55%.
     // 290 x 80% = 232; 290 x 55% = 159.50 rounded down to 159.
