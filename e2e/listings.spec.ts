@@ -132,4 +132,55 @@ test.describe("Wholesale lots", () => {
     await page.keyboard.press("Enter");
     expect((await downloadPromise).suggestedFilename()).toBe("open-lots.csv");
   });
+
+  // Seed: exactly one open Samsung grade B lot (demo data never adds one) and no Google grade D lot. The demo business
+  // data adds more Apple lots, so AC1 checks the count against the rows shown rather than a fixed number.
+  test("AC1: shows how many open lots match above the table", async ({ page }) => {
+    await page.goto("/listings?brand=Apple");
+    const rows = page.getByTestId("listing-row");
+    await expect(rows.first()).toBeVisible();
+    const total = await rows.count();
+    expect(total).toBeGreaterThan(1);
+    await expect(page.getByTestId("lot-count")).toHaveText(`${total} open lots`);
+    await expectAccessible(page);
+  });
+
+  test("AC1: uses the singular for exactly one open lot", async ({ page }) => {
+    await page.goto("/listings?brand=Samsung&grade=B");
+    await expect(page.getByTestId("lot-count")).toHaveText("1 open lot");
+    await expect(page.getByTestId("listing-row")).toHaveCount(1);
+  });
+
+  test("AC2: hides the count and keeps the empty message when no lots match", async ({ page }) => {
+    await page.goto("/listings?brand=Google&grade=D");
+    await expect(page.getByText("No open lots match these filters.")).toBeVisible();
+    await expect(page.getByTestId("lot-count")).toHaveCount(0);
+    await expectAccessible(page);
+  });
+
+  // Screen readers announce text changes inside a live region that is already on the page, not a region that
+  // appears with its text. So Apply must update the same status element in place (no full page reload).
+  test("AC3: the count is announced: the same status region updates in place when filters change", async ({ page }) => {
+    await page.goto("/listings");
+    const status = page.locator("main").getByRole("status");
+    await expect(status.getByTestId("lot-count")).toBeVisible();
+    // Mark the live region's DOM node: a full page reload would discard the marker.
+    await status.evaluate((node) => node.setAttribute("data-same-node", "yes"));
+
+    await page.getByLabel("Brand").selectOption("Samsung");
+    await page.getByLabel("Grade").selectOption("B");
+    await page.getByRole("button", { name: "Apply" }).click();
+
+    await expect(page).toHaveURL(/brand=Samsung&grade=B/);
+    await expect(status).toHaveText("1 open lot");
+    await expect(status).toHaveAttribute("data-same-node", "yes");
+
+    // Also announced when nothing matches (Google has no grade D lot).
+    await page.getByLabel("Brand").selectOption("Google");
+    await page.getByLabel("Grade").selectOption("D");
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(status).toHaveText("No open lots match these filters.");
+    await expect(status).toHaveAttribute("data-same-node", "yes");
+    await expectAccessible(page);
+  });
 });
