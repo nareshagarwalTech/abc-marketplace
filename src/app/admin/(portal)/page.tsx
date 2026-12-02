@@ -1,4 +1,15 @@
 import type { Metadata } from "next";
+import {
+  AlertTriangle,
+  Banknote,
+  Boxes,
+  ClipboardList,
+  Hourglass,
+  Percent,
+  TrendingDown,
+  TrendingUp,
+  type LucideIcon,
+} from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getDb } from "@/db/client";
@@ -34,17 +45,26 @@ async function Metrics() {
     <>
       <section aria-label="Key numbers" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile
+          icon={ClipboardList}
+          trendUp={trend >= 0}
           label="Quotes, last 7 days"
           value={String(m.quotesLast7)}
           note={`${trend >= 0 ? "+" : ""}${pct(trend)} vs the week before`}
         />
-        <Tile label="Acceptance rate, 30 days" value={pct(m.acceptanceRate30)} note="Quotes the customer accepted" />
         <Tile
+          icon={Percent}
+          label="Acceptance rate, 30 days"
+          value={pct(m.acceptanceRate30)}
+          note="Quotes the customer accepted"
+        />
+        <Tile
+          icon={Banknote}
           label="Paid out, 30 days"
           value={formatCents(m.paidOut30Cents)}
           note={`Average ${formatCents(m.averagePayout30Cents)} per trade-in`}
         />
         <Tile
+          icon={Boxes}
           label="Open wholesale stock"
           value={formatCents(m.stockValueCents)}
           note={`${m.openLots} lots · ${m.newEnquiries} new enquiries`}
@@ -59,7 +79,8 @@ async function Metrics() {
           <QuotesChart data={m.dailyQuotes} />
         </section>
         <section className="card space-y-3" aria-labelledby="pipeline">
-          <h2 id="pipeline" className="font-medium">
+          <h2 id="pipeline" className="flex items-center gap-2 font-medium">
+            <Hourglass size={16} className="text-brand" aria-hidden="true" />
             Trade-ins in progress
           </h2>
           <dl className="space-y-2 text-sm">
@@ -86,13 +107,14 @@ async function Metrics() {
           </ol>
         </section>
         <section className="card space-y-3" aria-labelledby="attention">
-          <h2 id="attention" className="font-medium">
+          <h2 id="attention" className="flex items-center gap-2 font-medium">
+            <AlertTriangle size={16} className="text-danger" aria-hidden="true" />
             Needs attention
           </h2>
           <dl className="space-y-2 text-sm">
-            <Row label="Received over 2 days ago, not graded" value={m.needsAttention.receivedNotGraded} />
-            <Row label="Graded over 2 days ago, not paid" value={m.needsAttention.gradedNotPaid} />
-            <Row label="New wholesale enquiries" value={m.newEnquiries} />
+            <Row label="Received over 2 days ago, not graded" value={m.needsAttention.receivedNotGraded} alert />
+            <Row label="Graded over 2 days ago, not paid" value={m.needsAttention.gradedNotPaid} alert />
+            <Row label="New wholesale enquiries" value={m.newEnquiries} alert />
           </dl>
         </section>
       </div>
@@ -100,21 +122,49 @@ async function Metrics() {
   );
 }
 
-function Tile({ label, value, note }: { label: string; value: string; note: string }) {
+function Tile({
+  icon: Icon,
+  label,
+  value,
+  note,
+  trendUp,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  note: string;
+  trendUp?: boolean;
+}) {
+  const Trend = trendUp === undefined ? null : trendUp ? TrendingUp : TrendingDown;
   return (
-    <div className="card space-y-1 p-4" data-testid="kpi">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-muted">{note}</p>
+    <div className="card flex gap-3 p-4" data-testid="kpi">
+      <span className="icon-tile" aria-hidden="true">
+        <Icon size={20} />
+      </span>
+      <div className="min-w-0 space-y-1">
+        <p className="text-sm text-muted">{label}</p>
+        <p className="text-2xl font-semibold tabular-nums">{value}</p>
+        <p className="flex items-center gap-1 text-xs text-muted">
+          {Trend ? <Trend size={13} className={trendUp ? "text-brand" : "text-danger"} aria-hidden="true" /> : null}
+          {note}
+        </p>
+      </div>
     </div>
   );
 }
 
-function Row({ label, value }: { label: string; value: number }) {
+/** With `alert`, a non-zero count is shown as a red badge so the work that is late stands out. */
+function Row({ label, value, alert = false }: { label: string; value: number; alert?: boolean }) {
   return (
-    <div className="flex justify-between gap-3">
+    <div className="flex items-center justify-between gap-3">
       <dt>{label}</dt>
-      <dd className="font-medium tabular-nums">{value}</dd>
+      <dd
+        className={`font-medium tabular-nums ${
+          alert && value > 0 ? "min-w-7 rounded-full bg-danger/10 px-2 py-0.5 text-center text-danger" : ""
+        }`}
+      >
+        {value}
+      </dd>
     </div>
   );
 }

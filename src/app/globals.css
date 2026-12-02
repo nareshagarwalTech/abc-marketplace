@@ -44,18 +44,41 @@ body {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-md border border-line bg-surface px-3 py-1.5 text-sm hover:bg-background;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-sm hover:bg-background;
   }
   .field {
     @apply block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm;
   }
   .card {
-    @apply rounded-lg border border-line bg-surface p-6;
+    @apply rounded-xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgb(16_24_40/0.04)];
+  }
+  /* A rounded, tinted square holding an icon (KPI tiles, steps, section headings). */
+  .icon-tile {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand;
   }
   .label {
     @apply mb-1 block text-sm font-medium;
+  }
+}
+
+/* The current step of a tracker gently pulses so "this is where it is now" reads at a glance. */
+.step-current {
+  animation: step-pulse 2s ease-in-out infinite;
+}
+@keyframes step-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-current {
+    animation: none;
   }
 }

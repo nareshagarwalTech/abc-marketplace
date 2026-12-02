@@ -1,5 +1,6 @@
 "use client";
 
+import { Boxes, ClipboardList, LayoutDashboard, Sparkles, Tags, Truck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +14,15 @@ export const PORTAL_SCREENS = [
   { href: "/admin/whats-new", label: "What's new" },
 ] as const;
 
+const ICONS: Record<(typeof PORTAL_SCREENS)[number]["href"], LucideIcon> = {
+  "/admin": LayoutDashboard,
+  "/admin/pricing": Tags,
+  "/admin/quotes": ClipboardList,
+  "/admin/trade-ins": Truck,
+  "/admin/lots": Boxes,
+  "/admin/whats-new": Sparkles,
+};
+
 export function PortalNav() {
   const pathname = usePathname();
   return (
@@ -20,13 +30,19 @@ export function PortalNav() {
       <ul className="flex flex-wrap gap-1 text-sm">
         {PORTAL_SCREENS.map((s) => {
           const active = s.href === "/admin" ? pathname === "/admin" : pathname.startsWith(s.href);
+          const Icon = ICONS[s.href];
           return (
             <li key={s.href}>
               <Link
                 href={s.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-3 py-1.5 ${active ? "bg-brand text-brand-contrast" : "hover:bg-surface"}`}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${
+                  active
+                    ? "bg-brand text-brand-contrast shadow-sm"
+                    : "text-muted hover:bg-surface hover:text-foreground"
+                }`}
               >
+                <Icon size={15} aria-hidden="true" />
                 {s.label}
               </Link>
             </li>
