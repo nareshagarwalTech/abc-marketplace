@@ -41,16 +41,23 @@ test.describe("Wholesale lots", () => {
   test("AC4/AC5: badge is still correct after filtering and sold/withdrawn lots never appear", async ({ page }) => {
     await page.goto("/listings?brand=Apple&grade=A");
     const rows = page.getByTestId("listing-row");
-    // Open Apple grade A lots only; the recent sold iPhone 14 256GB lot is not shown.
-    await expect(rows).toHaveCount(3);
-    await expect(rows.nth(0)).toContainText("iPhone 13 128GB"); // brand, model, unit price ordering unchanged
-    await expect(rows.nth(1)).toContainText("iPhone 14 128GB");
-    await expect(rows.nth(2)).toContainText("iPhone 15 128GB");
+    // Open Apple grade A lots only; the recent sold iPhone 14 256GB lot is not shown. The demo business data
+    // (src/db/demo-data.ts) adds more Apple lots on other models, so check the base seed's three lots, not a total.
+    await expect(rows.first()).toBeVisible();
+    for (const grade of await rows.locator("td:nth-child(2)").allTextContents()) expect(grade.trim()).toBe("A");
     await expect(page.getByText("iPhone 14 256GB")).toHaveCount(0);
 
-    await expect(rows.nth(0).getByTestId("new-badge")).toHaveText("New");
-    await expect(rows.nth(1).getByTestId("new-badge")).toHaveCount(0);
-    await expect(rows.nth(2).getByTestId("new-badge")).toHaveText("New");
+    const labels = (await rows.locator("td:first-child").allTextContents()).map((t) => t.replace(/New$/, "").trim());
+    const at = (label: string) => labels.indexOf(label);
+    // brand, model, unit price ordering unchanged
+    expect(at("Apple iPhone 13 128GB")).toBeGreaterThanOrEqual(0);
+    expect(at("Apple iPhone 13 128GB")).toBeLessThan(at("Apple iPhone 14 128GB"));
+    expect(at("Apple iPhone 14 128GB")).toBeLessThan(at("Apple iPhone 15 128GB"));
+
+    const seedRow = (label: string) => rows.nth(at(label));
+    await expect(seedRow("Apple iPhone 13 128GB").getByTestId("new-badge")).toHaveText("New");
+    await expect(seedRow("Apple iPhone 14 128GB").getByTestId("new-badge")).toHaveCount(0);
+    await expect(seedRow("Apple iPhone 15 128GB").getByTestId("new-badge")).toHaveText("New");
     await expectAccessible(page);
   });
 });
