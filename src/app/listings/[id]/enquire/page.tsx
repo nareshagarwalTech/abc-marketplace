@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { ArrowLeft, Clock, MessageSquareText, Package } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { GradeBadge, PageHeader } from "@/components/ui";
 import { getDb } from "@/db/client";
 import { formatCents } from "@/lib/money";
 import { deviceLabel } from "@/server/catalog";
@@ -28,16 +30,30 @@ async function Enquire({ params }: Pick<PageProps<"/listings/[id]/enquire">, "pa
   const { listing, device } = row;
   return (
     <div className="max-w-xl space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Enquire about this lot</h1>
-        <p className="text-sm text-muted">
-          {deviceLabel(device)} · Grade {listing.grade} · {listing.quantity} units at{" "}
-          {formatCents(listing.unitPriceCents)} each
-        </p>
-        <p className="text-sm text-muted">Our wholesale team replies within one business day.</p>
-      </div>
+      <PageHeader
+        icon={MessageSquareText}
+        title="Enquire about this lot"
+        description={
+          <span className="inline-flex items-center gap-1.5">
+            <Clock size={14} aria-hidden="true" />
+            Our wholesale team replies within one business day.
+          </span>
+        }
+      />
+      <section aria-label="The lot" className="card flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-sm">
+        <span className="inline-flex items-center gap-2 font-medium">
+          <Package size={16} className="text-brand" aria-hidden="true" />
+          {deviceLabel(device)}
+        </span>
+        <GradeBadge grade={listing.grade}>Grade {listing.grade}</GradeBadge>
+        <span className="text-muted">
+          {listing.quantity} units at <strong className="text-foreground">{formatCents(listing.unitPriceCents)}</strong>{" "}
+          each
+        </span>
+      </section>
       <EnquiryForm listingId={listing.id} max={listing.quantity} />
       <Link href="/listings" className="btn-secondary">
+        <ArrowLeft size={15} aria-hidden="true" />
         Back to lots
       </Link>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Banknote, BadgeCheck, CircleCheck, PackageOpen, PhoneCall, Save } from "lucide-react";
 import { useActionState } from "react";
 import { GRADES } from "@/domain/pricing";
 import {
@@ -12,6 +13,15 @@ import {
 } from "../actions";
 
 type Action = (prev: RowActionState, data: FormData) => Promise<RowActionState>;
+
+/** Icon per step, matching the stage icons elsewhere (decoration only; the button name is the label). */
+function StepIcon({ action, status }: { action: string; status?: string }) {
+  const props = { size: 13, "aria-hidden": true } as const;
+  if (action === "received") return <PackageOpen {...props} />;
+  if (action === "paid") return <Banknote {...props} />;
+  if (action === "lot") return <BadgeCheck {...props} />;
+  return status === "contacted" ? <PhoneCall {...props} /> : <CircleCheck {...props} />;
+}
 
 function Err({ state }: { state: RowActionState }) {
   return state.error ? (
@@ -46,7 +56,8 @@ export function StepButton({
       {Object.entries(values).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button type="submit" className="btn-secondary text-xs" disabled={pending}>
+      <button type="submit" className="btn-secondary text-xs whitespace-nowrap" disabled={pending}>
+        <StepIcon action={action} status={values.status} />
         {pending ? "Saving…" : label}
       </button>
       <Err state={state} />
@@ -79,6 +90,7 @@ export function GradeForm({ id, quotedGrade, device }: { id: string; quotedGrade
         <input id={`reason-${id}`} name="reason" placeholder="Reason if regraded" className="field py-1 text-xs" />
       </div>
       <button type="submit" className="btn-secondary text-xs" disabled={pending}>
+        <Save size={13} aria-hidden="true" />
         {pending ? "Saving…" : "Save grade"}
       </button>
       <Err state={state} />

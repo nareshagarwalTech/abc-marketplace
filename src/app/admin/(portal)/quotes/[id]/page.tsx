@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { ArrowLeft, FileText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import { GradeBadge, PageHeader, QuoteStatus } from "@/components/ui";
 import { getDb } from "@/db/client";
-import { GRADE_LABELS, isQuoteExpired } from "@/domain/pricing";
+import { isQuoteExpired } from "@/domain/pricing";
 import { requireAdmin } from "@/lib/auth";
 import { formatCents, formatDate } from "@/lib/money";
 import { deviceLabel } from "@/server/catalog";
@@ -27,12 +29,12 @@ async function Detail({ params }: Pick<PageProps<"/admin/quotes/[id]">, "params"
   if (!row) notFound();
   const { quote, device } = row;
   const expired = quote.status === "quoted" && isQuoteExpired(quote.expiresAt);
-  const fields: Array<[string, string]> = [
+  const fields: Array<[string, ReactNode]> = [
     ["Reference", quote.id],
     ["Device", deviceLabel(device)],
-    ["Quoted grade", `${quote.grade} (${GRADE_LABELS[quote.grade]})`],
+    ["Quoted grade", <GradeBadge key="g" grade={quote.grade} />],
     ["Quoted price", formatCents(quote.priceCents)],
-    ["Status", expired ? "expired" : quote.status],
+    ["Status", <QuoteStatus key="s" status={expired ? "expired" : quote.status} />],
     ["Customer email", quote.customerEmail ?? "-"],
     ["Payout method", quote.payoutMethod === "cheque" ? "Cheque" : quote.payoutMethod ? "Bank transfer" : "-"],
     ["Created", formatDate(quote.createdAt)],
@@ -46,7 +48,11 @@ async function Detail({ params }: Pick<PageProps<"/admin/quotes/[id]">, "params"
   ];
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">Quote {quote.id.slice(0, 8)}</h1>
+      <PageHeader
+        icon={FileText}
+        title={`Quote ${quote.id.slice(0, 8)}`}
+        actions={<QuoteStatus status={expired ? "expired" : quote.status} />}
+      />
       <dl className="card grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
         {fields.map(([k, v]) => (
           <div key={k} className="contents">
@@ -56,6 +62,7 @@ async function Detail({ params }: Pick<PageProps<"/admin/quotes/[id]">, "params"
         ))}
       </dl>
       <Link href="/admin/quotes" className="btn-secondary">
+        <ArrowLeft size={15} aria-hidden="true" />
         Back to quotes
       </Link>
     </div>

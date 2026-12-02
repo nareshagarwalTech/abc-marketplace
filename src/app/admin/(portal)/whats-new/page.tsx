@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { CalendarCheck, ExternalLink, GitPullRequest, Rocket, Sparkles, UserRound } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PageHeader, RiskPill } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { getEnv } from "@/lib/env";
 import { formatDate } from "@/lib/money";
@@ -11,12 +13,11 @@ export const metadata: Metadata = { title: "What's new" };
 export default function WhatsNewPage() {
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">What&apos;s new</h1>
-        <p className="text-sm text-muted">
-          Changes ABC Co staff asked for, built by Claude and approved and merged by our team.
-        </p>
-      </div>
+      <PageHeader
+        icon={Sparkles}
+        title="What's new"
+        description="Changes ABC Co staff asked for, built by Claude and approved and merged by our team."
+      />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Shipped />
       </Suspense>
@@ -33,23 +34,38 @@ async function Shipped() {
   return (
     <ol className="space-y-3">
       {items.map((i) => (
-        <li key={i.key ?? i.title} className="card space-y-1 p-4" data-testid="shipped-item">
-          <p className="text-xs text-muted">
-            <span className="font-mono">{i.key}</span>
-            {i.mergedAt ? ` · shipped ${formatDate(new Date(i.mergedAt))}` : ""}
-            {i.risk ? ` · ${i.risk} risk` : ""}
-          </p>
-          <h2 className="font-medium">{i.title}</h2>
-          <p className="text-sm text-muted">
-            Asked by {i.requestedBy}
-            {i.approvedBy ? ` · story approved by ${i.approvedBy}` : ""}
-            {i.planApprovedBy ? ` · plan approved by ${i.planApprovedBy}` : ""}
-          </p>
-          {i.pullRequest ? (
-            <a href={i.pullRequest} className="text-sm text-brand underline">
-              Pull request
-            </a>
-          ) : null}
+        <li key={i.key ?? i.title} className="card flex gap-4 p-4" data-testid="shipped-item">
+          <span className="icon-tile" aria-hidden="true">
+            <Rocket size={18} />
+          </span>
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <span className="font-mono">{i.key}</span>
+              {i.mergedAt ? (
+                <span className="inline-flex items-center gap-1">
+                  <CalendarCheck size={12} aria-hidden="true" />
+                  shipped {formatDate(new Date(i.mergedAt))}
+                </span>
+              ) : null}
+              {i.risk ? <RiskPill risk={i.risk} /> : null}
+            </p>
+            <h2 className="font-medium">{i.title}</h2>
+            <p className="flex items-start gap-1.5 text-sm text-muted">
+              <UserRound size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>
+                Asked by {i.requestedBy}
+                {i.approvedBy ? ` · story approved by ${i.approvedBy}` : ""}
+                {i.planApprovedBy ? ` · plan approved by ${i.planApprovedBy}` : ""}
+              </span>
+            </p>
+            {i.pullRequest ? (
+              <a href={i.pullRequest} className="inline-flex items-center gap-1.5 text-sm text-brand underline">
+                <GitPullRequest size={14} aria-hidden="true" />
+                Pull request
+                <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
         </li>
       ))}
       <li className="text-xs text-muted">

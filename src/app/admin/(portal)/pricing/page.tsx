@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { ChartColumn, Percent, Smartphone, Tags } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ShippedHere } from "../shipped-here";
+import { GRADE_ICON, PageHeader, SectionHeading } from "@/components/ui";
 import { getDb } from "@/db/client";
 import { GRADES, GRADE_LABELS } from "@/domain/pricing";
 import { requireAdmin } from "@/lib/auth";
@@ -15,15 +17,17 @@ export const metadata: Metadata = { title: "Pricing admin" };
 export default function PricingAdminPage() {
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Trade-in pricing</h1>
-        <p className="text-sm text-muted">Pricing Ops sets the base price per device and the multiplier per grade.</p>
-        <p className="text-sm">
-          <Link href="/admin/pricing/report" className="underline">
+      <PageHeader
+        icon={Tags}
+        title="Trade-in pricing"
+        description="Pricing Ops sets the base price per device and the multiplier per grade."
+        actions={
+          <Link href="/admin/pricing/report" className="btn-secondary">
+            <ChartColumn size={15} aria-hidden="true" />
             Price report
           </Link>
-        </p>
-      </div>
+        }
+      />
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/pricing" />
       </Suspense>
@@ -48,12 +52,12 @@ async function PricingTables() {
   return (
     <>
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Grade multipliers</h2>
+        <SectionHeading icon={Percent}>Grade multipliers</SectionHeading>
         <p className="text-sm text-muted">Percentage of the base price paid for each grade.</p>
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Grade multipliers and when each was last changed</caption>
-            <thead>
+            <thead className="table-head text-muted">
               <tr className="border-b border-line">
                 <th scope="col" className="px-4 py-2 font-medium">
                   Grade
@@ -67,21 +71,27 @@ async function PricingTables() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {GRADES.map((g) => (
-                <tr key={g}>
-                  <th scope="row" className="px-4 py-2 font-normal">
-                    <label htmlFor={`mult-${g}`}>
-                      <strong>Grade {g}</strong> — {GRADE_LABELS[g]}
-                    </label>
-                  </th>
-                  <td className="px-4 py-2">
-                    <MultiplierForm grade={g} percent={(multipliers[g] ?? 0) / 100} />
-                  </td>
-                  <td className="px-4 py-2">
-                    <LastChanged updatedAt={updatedAtByGrade.get(g)} />
-                  </td>
-                </tr>
-              ))}
+              {GRADES.map((g) => {
+                const Icon = GRADE_ICON[g];
+                return (
+                  <tr key={g}>
+                    <th scope="row" className="px-4 py-2 font-normal">
+                      <label htmlFor={`mult-${g}`} className="inline-flex items-center gap-2">
+                        <span className={`grade-chip grade-${g}`} aria-hidden="true">
+                          <Icon size={12} />
+                        </span>
+                        <strong>Grade {g}</strong> — {GRADE_LABELS[g]}
+                      </label>
+                    </th>
+                    <td className="px-4 py-2">
+                      <MultiplierForm grade={g} percent={(multipliers[g] ?? 0) / 100} />
+                    </td>
+                    <td className="px-4 py-2">
+                      <LastChanged updatedAt={updatedAtByGrade.get(g)} />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           <p className="border-t border-line px-4 py-2 text-xs text-muted">Times are shown in US Central time.</p>
@@ -89,8 +99,8 @@ async function PricingTables() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Base prices (grade A)</h2>
-        <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+        <SectionHeading icon={Smartphone}>Base prices (grade A)</SectionHeading>
+        <div className="divide-y divide-line rounded-xl border border-line bg-surface">
           {devices.map((d) => (
             <BasePriceForm
               key={d.id}

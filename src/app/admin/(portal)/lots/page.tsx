@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Boxes, Inbox, Package } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ShippedHere } from "../shipped-here";
+import { EnquiryStatus, GradeBadge, LotStatus, PageHeader, SectionHeading } from "@/components/ui";
 import { getDb } from "@/db/client";
 import { requireAdmin } from "@/lib/auth";
 import { formatCents, formatDate } from "@/lib/money";
@@ -14,10 +16,11 @@ export const metadata: Metadata = { title: "Wholesale lots" };
 export default function LotsAdminPage() {
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Wholesale lots</h1>
-        <p className="text-sm text-muted">Wholesale Sales: buyer enquiries to follow up, and every lot we list.</p>
-      </div>
+      <PageHeader
+        icon={Boxes}
+        title="Wholesale lots"
+        description="Wholesale Sales: buyer enquiries to follow up, and every lot we list."
+      />
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/lots" />
       </Suspense>
@@ -40,13 +43,13 @@ async function Content() {
   return (
     <>
       <section className="space-y-2" aria-labelledby="enquiries">
-        <h2 id="enquiries" className="font-medium">
+        <SectionHeading id="enquiries" icon={Inbox}>
           Buyer enquiries
-        </h2>
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full text-left text-sm">
+        </SectionHeading>
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+          <table className="table-zebra w-full text-left text-sm">
             <caption className="sr-only">Buyer enquiries, newest first</caption>
-            <thead className="border-b border-line text-muted">
+            <thead className="table-head border-b border-line text-muted">
               <tr>
                 {["Company", "Lot", "Units", "Message", "Received", "Status", ""].map((h, i) => (
                   <th key={i} scope="col" className={th}>
@@ -63,12 +66,17 @@ async function Content() {
                     <span className="block text-xs text-muted">{enquiry.email}</span>
                   </td>
                   <td className={td}>
-                    {deviceLabel(device)} · {listing.grade}
+                    <span className="inline-flex items-center gap-2">
+                      {deviceLabel(device)}
+                      <GradeBadge grade={listing.grade}>{listing.grade}</GradeBadge>
+                    </span>
                   </td>
                   <td className={`${td} tabular-nums`}>{enquiry.quantity}</td>
                   <td className={`${td} text-muted`}>{enquiry.message ?? "-"}</td>
                   <td className={`${td} text-muted`}>{formatDate(enquiry.createdAt)}</td>
-                  <td className={td}>{enquiry.status}</td>
+                  <td className={td}>
+                    <EnquiryStatus status={enquiry.status} />
+                  </td>
                   <td className={td}>
                     {enquiry.status === "new" ? (
                       <StepButton
@@ -89,13 +97,13 @@ async function Content() {
       </section>
 
       <section className="space-y-2" aria-labelledby="lots">
-        <h2 id="lots" className="font-medium">
+        <SectionHeading id="lots" icon={Package}>
           All lots
-        </h2>
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full text-left text-sm">
+        </SectionHeading>
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+          <table className="table-zebra w-full text-left text-sm">
             <caption className="sr-only">All wholesale lots, newest first</caption>
-            <thead className="border-b border-line text-muted">
+            <thead className="table-head border-b border-line text-muted">
               <tr>
                 {["Device", "Grade", "Units", "Unit price", "Listed", "Status", ""].map((h, i) => (
                   <th key={i} scope="col" className={th}>
@@ -108,11 +116,15 @@ async function Content() {
               {lots.map(({ listing, device }) => (
                 <tr key={listing.id} className="border-b border-line last:border-0" data-testid="lot-row">
                   <td className={td}>{deviceLabel(device)}</td>
-                  <td className={td}>{listing.grade}</td>
+                  <td className={td}>
+                    <GradeBadge grade={listing.grade}>{listing.grade}</GradeBadge>
+                  </td>
                   <td className={`${td} tabular-nums`}>{listing.quantity}</td>
                   <td className={`${td} tabular-nums`}>{formatCents(listing.unitPriceCents)}</td>
                   <td className={`${td} text-muted`}>{formatDate(listing.createdAt)}</td>
-                  <td className={td}>{listing.status}</td>
+                  <td className={td}>
+                    <LotStatus status={listing.status} />
+                  </td>
                   <td className={td}>
                     {listing.status === "open" ? (
                       <StepButton action="lot" id={listing.id} label="Mark sold" values={{ status: "sold" }} />

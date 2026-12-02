@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { ClipboardList, SearchX, Search } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ShippedHere } from "../shipped-here";
+import { GradeBadge, PageHeader, QuoteStatus } from "@/components/ui";
 import { getDb } from "@/db/client";
 import { isQuoteExpired } from "@/domain/pricing";
 import { requireAdmin } from "@/lib/auth";
@@ -15,10 +17,11 @@ export const metadata: Metadata = { title: "Quotes" };
 export default function QuotesPage({ searchParams }: PageProps<"/admin/quotes">) {
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Quotes</h1>
-        <p className="text-sm text-muted">Customer Support: find a customer&apos;s quote by email or reference.</p>
-      </div>
+      <PageHeader
+        icon={ClipboardList}
+        title="Quotes"
+        description="Customer Support: find a customer's quote by email or reference."
+      />
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/quotes" />
       </Suspense>
@@ -40,7 +43,7 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searc
 
   return (
     <>
-      <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Search quotes">
+      <form method="get" className="card flex flex-wrap items-end gap-3 p-4" aria-label="Search quotes">
         <div>
           <label htmlFor="q" className="label">
             Email or reference
@@ -61,14 +64,15 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searc
           </select>
         </div>
         <button type="submit" className="btn">
+          <Search size={15} aria-hidden="true" />
           Search
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <table className="table-zebra w-full text-left text-sm">
           <caption className="sr-only">Quotes, newest first (up to 50)</caption>
-          <thead className="border-b border-line text-muted">
+          <thead className="table-head border-b border-line text-muted">
             <tr>
               {["Reference", "Device", "Grade", "Price", "Status", "Customer", "Created"].map((h) => (
                 <th key={h} scope="col" className="px-3 py-2 font-medium">
@@ -86,10 +90,14 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searc
                   </Link>
                 </td>
                 <td className="px-3 py-2">{deviceLabel(device)}</td>
-                <td className="px-3 py-2">{quote.grade}</td>
+                <td className="px-3 py-2">
+                  <GradeBadge grade={quote.grade}>{quote.grade}</GradeBadge>
+                </td>
                 <td className="px-3 py-2 tabular-nums">{formatCents(quote.priceCents)}</td>
                 <td className="px-3 py-2">
-                  {quote.status === "quoted" && isQuoteExpired(quote.expiresAt) ? "expired" : quote.status}
+                  <QuoteStatus
+                    status={quote.status === "quoted" && isQuoteExpired(quote.expiresAt) ? "expired" : quote.status}
+                  />
                 </td>
                 <td className="px-3 py-2">{quote.customerEmail ?? "-"}</td>
                 <td className="px-3 py-2 text-muted">{formatDate(quote.createdAt)}</td>
@@ -98,7 +106,12 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searc
           </tbody>
         </table>
       </div>
-      {rows.length === 0 ? <p className="text-muted">No quotes match.</p> : null}
+      {rows.length === 0 ? (
+        <p className="flex items-center gap-2 text-muted">
+          <SearchX size={16} aria-hidden="true" />
+          No quotes match.
+        </p>
+      ) : null}
     </>
   );
 }
