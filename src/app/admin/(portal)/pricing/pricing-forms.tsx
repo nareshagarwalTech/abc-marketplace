@@ -110,17 +110,14 @@ export function BasePriceForm(props: { deviceId: number; label: string; active: 
   );
 }
 
-export function MultiplierForm(props: { grade: Grade; label: string; percent: number }) {
+/** The visible label is the row header in the pricing table, which points at this input's id. */
+export function MultiplierForm(props: { grade: Grade; percent: number }) {
   const [state, formAction, pending] = useActionState<AdminFormState, FormData>(updateMultiplierAction, {});
-  const inputId = `mult-${props.grade}`;
   return (
-    <form action={formAction} className="card flex items-center gap-3 p-4">
+    <form action={formAction} className="flex items-center gap-3">
       <input type="hidden" name="grade" value={props.grade} />
-      <label htmlFor={inputId} className="flex-1 text-sm">
-        <strong>Grade {props.grade}</strong> — {props.label}
-      </label>
       <input
-        id={inputId}
+        id={`mult-${props.grade}`}
         name="percent"
         type="number"
         min={0}

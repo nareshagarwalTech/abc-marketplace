@@ -14,14 +14,20 @@ related: [domain.grading, domain.trade-in-quotes, standards.security]
 **What it does.** Staff sign in and change base prices per device and the multiplier per grade. New quotes use the
 new values immediately. Existing quotes keep their locked price.
 
-| Item           | Location                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| Sign-in        | Staff portal sign-in (see `features.staff-portal`), `src/lib/auth.ts` (**protected path**) |
-| Page           | `src/app/admin/(portal)/pricing/page.tsx`, forms in `pricing-forms.tsx`                    |
-| Server Actions | `src/app/admin/actions.ts`, every action starts with `await requireAdmin()`                |
-| Business logic | `src/server/pricing-admin.ts`                                                              |
-| E2E tests      | `e2e/admin.spec.ts`                                                                        |
-| Price report   | `src/app/admin/(portal)/pricing/report/page.tsx`, data from `getPriceReport`               |
+| Item           | Location                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| Sign-in        | Staff portal sign-in (see `features.staff-portal`), `src/lib/auth.ts` (**protected path**)  |
+| Page           | `src/app/admin/(portal)/pricing/page.tsx`, forms in `pricing-forms.tsx`, `last-changed.tsx` |
+| Server Actions | `src/app/admin/actions.ts`, every action starts with `await requireAdmin()`                 |
+| Business logic | `src/server/pricing-admin.ts`                                                               |
+| E2E tests      | `e2e/admin.spec.ts`                                                                         |
+| Price report   | `src/app/admin/(portal)/pricing/report/page.tsx`, data from `getPriceReport`                |
+
+**Last-changed time.** The grade multipliers are shown in a table with the columns Grade, Multiplier and Last changed.
+Each row shows when that grade's multiplier was last saved (`grade_multipliers.updated_at`), in a `<time>` element.
+Times are always shown in US Central time with the zone abbreviation (for example "Dec 1, 2026, 3:04:05 PM CST"),
+whatever the viewer's own timezone, via `formatDateTime` in `src/lib/money.ts`. If a row has no date the cell reads
+"Not recorded" (`last-changed.tsx`). Saving one grade changes only that grade's time. Base prices do not show a time.
 
 **Guardrails**
 

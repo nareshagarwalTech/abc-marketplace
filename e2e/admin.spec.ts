@@ -2,6 +2,9 @@ import type { Page } from "@playwright/test";
 import { expect, expectAccessible, signInAsAdmin, test } from "./fixtures";
 
 test.describe("Pricing admin", () => {
+  // Tests share one in-memory database and two of them edit multipliers, so run them one at a time.
+  test.describe.configure({ mode: "serial" });
+
   test("is not reachable without signing in", async ({ page }) => {
     await page.goto("/admin/pricing");
     await expect(page).toHaveURL(/\/admin\/login$/);
@@ -41,6 +44,55 @@ test.describe("Pricing admin", () => {
     await row.getByRole("spinbutton").fill("99999");
     await row.getByRole("button", { name: "Save" }).click();
     await expect(row.getByRole("alert")).toContainText("can't exceed");
+  });
+
+  test("AC1/AC5/AC6: lists each grade's last-changed time in a table", async ({ page }) => {
+    await signInAsAdmin(page);
+    const table = page.getByRole("table", { name: /grade multipliers/i });
+    await expect(table.getByRole("columnheader", { name: "Last changed" })).toBeVisible();
+    for (const grade of ["A", "B", "C", "D"]) {
+      const row = table.getByRole("row", { name: new RegExp(`Grade ${grade}\\b`) });
+      // Central time with a zone abbreviation, e.g. "Dec 1, 2026, 3:04:05 PM CST".
+      await expect(row.locator("time")).toHaveText(/\d{4}, .*M C[SD]T$/);
+    }
+    await expectAccessible(page);
+  });
+
+  test("AC2: saving one multiplier changes only that grade's last-changed time", async ({ page }) => {
+    await signInAsAdmin(page);
+    const stamp = async (grade: string) =>
+      page
+        .getByRole("table", { name: /grade multipliers/i })
+        .getByRole("row", { name: new RegExp(`Grade ${grade}\\b`) })
+        .locator("time")
+        .getAttribute("datetime");
+    const before = { A: await stamp("A"), B: await stamp("B"), C: await stamp("C"), D: await stamp("D") };
+
+    // Grade C, restored to 55% at the end. (quote.spec.ts relies on grade B staying at 80%.)
+    await page.getByLabel(/Grade C/).fill("60");
+    await page
+      .getByLabel(/Grade C/)
+      .locator("xpath=ancestor::form")
+      .getByRole("button", { name: "Save" })
+      .click();
+    await expect(page.getByRole("status").first()).toHaveText("Saved");
+
+    await page.reload();
+    const afterC = await stamp("C");
+    expect(afterC).not.toBe(before.C);
+    expect(new Date(afterC ?? 0).getTime()).toBeGreaterThan(new Date(before.C ?? 0).getTime());
+    expect(await stamp("A")).toBe(before.A);
+    expect(await stamp("B")).toBe(before.B);
+    expect(await stamp("D")).toBe(before.D);
+
+    // Put grade C back to the default 55%: journeys.spec.ts regrades a device to C and checks the paid price.
+    await page.getByLabel(/Grade C/).fill("55");
+    await page
+      .getByLabel(/Grade C/)
+      .locator("xpath=ancestor::form")
+      .getByRole("button", { name: "Save" })
+      .click();
+    await expect(page.getByRole("status").first()).toHaveText("Saved");
   });
 });
 

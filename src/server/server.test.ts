@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
-import { devices } from "@/db/schema";
+import { devices, gradeMultipliers } from "@/db/schema";
 import { DEMO_DEVICES } from "@/db/demo-data";
 import { SEED_DEVICES } from "@/db/seed";
 import { GRADES, calculateQuotePriceCents } from "@/domain/pricing";
 import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
 import { createTestDb } from "@/test/db";
-import { getGradeMultipliers, listActiveDevices } from "./catalog";
+import { getGradeMultipliers, listActiveDevices, listGradeMultiplierRows } from "./catalog";
 import { isNewListing, searchOpenListings } from "./listings";
 import { getPriceReport, updateBasePrice, updateGradeMultiplier } from "./pricing-admin";
 import { createQuote, getQuoteWithDevice } from "./quotes";
@@ -209,6 +209,46 @@ describe("pricing admin", () => {
   it("updates a grade multiplier as a percentage", async () => {
     await updateGradeMultiplier(db, { grade: "C", percent: 50 });
     expect((await getGradeMultipliers(db)).C).toBe(5_000);
+  });
+
+  // ABC-501. grade_multipliers.updated_at is NOT NULL, so a missing value is covered at component level.
+  describe("grade multiplier last-changed times", () => {
+    const known = {
+      A: new Date("2026-01-01T10:00:00.000Z"),
+      B: new Date("2026-02-02T11:00:00.000Z"),
+      C: new Date("2026-03-03T12:00:00.000Z"),
+      D: new Date("2026-04-04T13:00:00.000Z"),
+    } as const;
+
+    async function updatedAtByGrade() {
+      return Object.fromEntries((await listGradeMultiplierRows(db)).map((r) => [r.grade, r.updatedAt.getTime()]));
+    }
+
+    it("AC1: returns each grade's own updated_at", async () => {
+      for (const [grade, updatedAt] of Object.entries(known)) {
+        await db
+          .update(gradeMultipliers)
+          .set({ updatedAt })
+          .where(eq(gradeMultipliers.grade, grade as keyof typeof known));
+      }
+      const rows = await listGradeMultiplierRows(db);
+      expect(rows.map((r) => r.grade).sort()).toEqual(["A", "B", "C", "D"]);
+      expect(await updatedAtByGrade()).toEqual({
+        A: known.A.getTime(),
+        B: known.B.getTime(),
+        C: known.C.getTime(),
+        D: known.D.getTime(),
+      });
+    });
+
+    it("AC2: saving one multiplier changes only that grade's updated_at", async () => {
+      await updateGradeMultiplier(db, { grade: "B", percent: 75 });
+      const after = await updatedAtByGrade();
+      expect(after.B).toBeGreaterThan(known.B.getTime());
+      expect(after.A).toBe(known.A.getTime());
+      expect(after.C).toBe(known.C.getTime());
+      expect(after.D).toBe(known.D.getTime());
+    });
   });
 });
 
