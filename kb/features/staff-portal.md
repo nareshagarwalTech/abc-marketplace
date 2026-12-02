@@ -30,7 +30,7 @@ work in one portal with a screen per department. The dashboard shows how the bus
   read from the console's feed (`CONSOLE_URL/api/shipped`, `src/server/shipped.ts`). If the console can't be reached,
   the page says so and everything else works.
 - **Built by Claude** notes on each screen (`shipped-here.tsx`) show shipped stories for that screen's modules.
-- **Help** in the customer header opens the console's help chat (`CONSOLE_URL/chat`).
+- **Help** in the customer header opens the help chat at `HELP_CHAT_URL` (hidden when unset; see `features.help-link`).
 
 `CONSOLE_URL` (not a secret) defaults to the deployed console.
 

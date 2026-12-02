@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { HelpLink } from "./help-link";
+import { HideOnAdmin } from "./hide-on-admin";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -7,13 +10,10 @@ export const metadata: Metadata = {
   description: "Get an instant quote for your used phone, or buy graded devices wholesale.",
 };
 
-const CONSOLE_URL = process.env.CONSOLE_URL || "https://citizen-dev-agent.vercel.app";
-
 const NAV = [
   { href: "/quote", label: "Get a quote" },
   { href: "/track", label: "Track my trade-in" },
   { href: "/listings", label: "Wholesale" },
-  { href: new URL("/chat", CONSOLE_URL).toString(), label: "Help" },
   { href: "/admin", label: "Staff portal" },
 ] as const;
 
@@ -37,6 +37,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </Link>
                 </li>
               ))}
+              {/* Suspense: usePathname() in HideOnAdmin and connection() in HelpLink are request-time values. */}
+              <Suspense fallback={null}>
+                <HideOnAdmin>
+                  <HelpLink />
+                </HideOnAdmin>
+              </Suspense>
             </ul>
           </nav>
         </header>
