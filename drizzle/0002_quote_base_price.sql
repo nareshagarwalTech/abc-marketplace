@@ -1,0 +1,1 @@
+ALTER TABLE "quotes" ADD COLUMN "base_price_cents" integer;

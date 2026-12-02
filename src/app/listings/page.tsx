@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getDb } from "@/db/client";
@@ -81,6 +82,9 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
                 <th scope="col" className="px-4 py-2 text-right font-medium">
                   Unit price
                 </th>
+                <th scope="col" className="px-4 py-2 font-medium">
+                  <span className="sr-only">Enquire</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -100,6 +104,15 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
                   <td className="px-4 py-2">{listing.grade}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{listing.quantity}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{formatCents(listing.unitPriceCents)}</td>
+                  <td className="px-4 py-2 text-right">
+                    <Link href={`/listings/${listing.id}/enquire`} className="text-brand underline">
+                      Enquire
+                      <span className="sr-only">
+                        {" "}
+                        about {deviceLabel(device)} grade {listing.grade}
+                      </span>
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

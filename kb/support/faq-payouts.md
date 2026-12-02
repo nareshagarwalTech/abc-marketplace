@@ -17,7 +17,11 @@ Usually within **2 business days** after we receive and inspect your device.
 
 ## How do I get paid?
 
-By bank transfer or PayPal.
+By **bank transfer** or **cheque**. You choose when you accept your quote.
+
+## Can I get store credit instead of cash?
+
+Not at the moment. We only pay by bank transfer or cheque.
 
 ## Is there a minimum payout?
 

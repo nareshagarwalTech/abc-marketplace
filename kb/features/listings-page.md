@@ -19,7 +19,9 @@ related: [domain.wholesale-listings]
 | Business logic | `src/server/listings.ts` (`searchOpenListings`, `listBrands`, `listingFilters`, `isNewListing`)              |
 | Data           | `listings` joined to `devices`                                                                               |
 | Unit tests     | `src/server/server.test.ts`                                                                                  |
-| E2E tests      | `e2e/listings.spec.ts`                                                                                       |
+| Enquiry page   | `src/app/listings/[id]/enquire/page.tsx`, form `enquiry-form.tsx`, action `src/app/listings/actions.ts`      |
+| Enquiry logic  | `src/server/enquiries.ts` (`createEnquiry`, `getOpenLot`)                                                    |
+| E2E tests      | `e2e/listings.spec.ts`, `e2e/journeys.spec.ts`                                                               |
 
 Test ids: `listing-row`, `new-badge`. The table has a visually hidden caption for screen readers.
 

@@ -8,6 +8,7 @@ import { GRADE_LABELS, daysUntilExpiry, isQuoteExpired } from "@/domain/pricing"
 import { formatCents, formatDate } from "@/lib/money";
 import { deviceLabel } from "@/server/catalog";
 import { getQuoteWithDevice } from "@/server/quotes";
+import { AcceptForm } from "./accept-form";
 
 export const metadata: Metadata = { title: "Your quote" };
 
@@ -57,6 +58,19 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
         </p>
         <p className="text-xs text-muted">Quote reference: {quote.id}</p>
       </div>
+      {quote.status === "quoted" && !expired && !recycleOnly ? <AcceptForm quoteId={quote.id} /> : null}
+      {quote.status !== "quoted" ? (
+        <div className="card space-y-2" data-testid="accepted-card">
+          <h2 className="font-medium">You accepted this quote</h2>
+          <p className="text-sm">
+            Send your device within the quote window. We&apos;ll grade it and pay you by{" "}
+            {quote.payoutMethod === "cheque" ? "cheque" : "bank transfer"}.
+          </p>
+          <Link href="/track" className="text-sm text-brand underline">
+            Track your trade-in
+          </Link>
+        </div>
+      ) : null}
       <Link href="/quote" className="btn-secondary">
         Quote another device
       </Link>

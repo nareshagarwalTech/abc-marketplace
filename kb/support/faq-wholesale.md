@@ -26,4 +26,5 @@ once a lot has been listed for longer than that. Lots that are sold or withdrawn
 
 ## How do I place an order?
 
-Contact our sales team with the lots you want. Online checkout for wholesale buyers is not available yet.
+Press **Enquire** next to the lot, tell us your company, email and how many units you want, and our wholesale team
+replies within one business day. Online checkout for wholesale buyers is not available yet.

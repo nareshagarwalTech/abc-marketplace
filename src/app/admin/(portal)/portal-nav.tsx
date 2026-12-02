@@ -7,6 +7,9 @@ import { usePathname } from "next/navigation";
 export const PORTAL_SCREENS = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/pricing", label: "Pricing" },
+  { href: "/admin/quotes", label: "Quotes" },
+  { href: "/admin/trade-ins", label: "Trade-ins" },
+  { href: "/admin/lots", label: "Wholesale lots" },
 ] as const;
 
 export function PortalNav() {

@@ -37,6 +37,16 @@ We recalculate the price for the condition we find. You can accept the new price
 Some older or heavily damaged devices are worth less than our $5 minimum payout. We still recycle them responsibly,
 free of charge.
 
+## How do I accept my quote?
+
+On your quote page, enter your email, choose how you'd like to be paid and press **Accept and send my device**. Then
+send your device within the quote window.
+
+## How do I track my trade-in?
+
+Go to **Track my trade-in** and enter your quote reference and the email you used when you accepted. You'll see
+whether we're waiting for your device, have received it, have graded it, or have paid you.
+
 ## Can you email me my quote?
 
 Not yet. Please save or bookmark the quote page, or note your quote reference.
