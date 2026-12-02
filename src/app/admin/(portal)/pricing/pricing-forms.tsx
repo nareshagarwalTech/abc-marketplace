@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { PRICE_CONFIRMATION_THRESHOLD_PERCENT, type Grade } from "@/domain/pricing";
 import { formatCents } from "@/lib/money";
-import { updateBasePriceAction, updateMultiplierAction, type AdminFormState } from "../actions";
+import { updateBasePriceAction, updateMultiplierAction, type AdminFormState } from "../../actions";
 
 function Status({ state }: { state: AdminFormState }) {
   if (state.error) {

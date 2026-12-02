@@ -8,6 +8,13 @@
       "when": 1796143737499,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796168391512,
+      "tag": "0001_staff_portal_foundation",
+      "breakpoints": true
     }
   ]
 }

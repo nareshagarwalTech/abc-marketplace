@@ -16,6 +16,14 @@ export const gradeEnum = pgEnum("grade", ["A", "B", "C", "D"]);
 
 export const listingStatusEnum = pgEnum("listing_status", ["open", "sold", "withdrawn"]);
 
+/** Where an accepted trade-in is: kb/domain/trade-in-quotes.md ("Trade-in lifecycle"). */
+export const tradeInStatusEnum = pgEnum("trade_in_status", ["quoted", "accepted", "received", "graded", "paid"]);
+
+/** How the customer is paid: kb/domain/payouts.md */
+export const payoutMethodEnum = pgEnum("payout_method", ["bank_transfer", "cheque"]);
+
+export const enquiryStatusEnum = pgEnum("enquiry_status", ["new", "contacted", "closed"]);
+
 /** Device models ABC Co will buy, with the base (grade A) trade-in price. */
 export const devices = pgTable(
   "devices",
@@ -49,8 +57,24 @@ export const quotes = pgTable(
     priceCents: integer("price_cents").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    /** Set when the customer accepts the quote; used by Support to find it and for the tracking page. */
+    customerEmail: text("customer_email"),
+    status: tradeInStatusEnum("status").notNull().default("quoted"),
+    payoutMethod: payoutMethodEnum("payout_method"),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    receivedAt: timestamp("received_at", { withTimezone: true }),
+    gradedAt: timestamp("graded_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** Grade found on inspection; differs from `grade` when the device is regraded. */
+    finalGrade: gradeEnum("final_grade"),
+    finalPriceCents: integer("final_price_cents"),
+    regradeReason: text("regrade_reason"),
   },
-  (t) => [index("quotes_device_idx").on(t.deviceId)],
+  (t) => [
+    index("quotes_device_idx").on(t.deviceId),
+    index("quotes_status_idx").on(t.status),
+    index("quotes_email_idx").on(t.customerEmail),
+  ],
 );
 
 /** A wholesale lot of graded devices offered to business buyers. */
@@ -70,6 +94,25 @@ export const listings = pgTable(
   (t) => [index("listings_status_idx").on(t.status)],
 );
 
+/** A business buyer asking about a wholesale lot (buyers can't check out online; sales follows up). */
+export const listingEnquiries = pgTable(
+  "listing_enquiries",
+  {
+    id: serial("id").primaryKey(),
+    listingId: integer("listing_id")
+      .notNull()
+      .references(() => listings.id),
+    company: text("company").notNull(),
+    email: text("email").notNull(),
+    quantity: integer("quantity").notNull(),
+    message: text("message"),
+    status: enquiryStatusEnum("status").notNull().default("new"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("listing_enquiries_status_idx").on(t.status)],
+);
+
 export type Device = typeof devices.$inferSelect;
+export type ListingEnquiry = typeof listingEnquiries.$inferSelect;
 export type Quote = typeof quotes.$inferSelect;
 export type Listing = typeof listings.$inferSelect;

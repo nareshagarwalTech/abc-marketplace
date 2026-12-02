@@ -11,11 +11,14 @@ export async function expectAccessible(page: Page) {
   expect(serious.map((v) => `${v.id}: ${v.help} @ ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
 
-export async function signInAsAdmin(page: Page) {
+/** Signs in to the staff portal as a demo staff member (default Priya, Pricing Ops) and opens the pricing screen. */
+export async function signInAsAdmin(page: Page, staffId = "priya", landing = "/admin/pricing") {
   await page.goto("/admin/login");
+  await page.getByLabel("Who are you?").selectOption(staffId);
   await page.getByLabel("Passcode").fill(DEV_ADMIN_PASSCODE);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/admin\/pricing$/);
+  await expect(page).toHaveURL(/\/admin$/);
+  if (landing !== "/admin") await page.goto(landing);
 }
 
 export const test = base;

@@ -12,8 +12,9 @@ export type AdminFormState = { error?: string; ok?: string; confirm?: PriceConfi
 
 export async function loginAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
   const passcode = String(formData.get("passcode") ?? "");
-  if (!(await startAdminSession(passcode))) return { error: "That passcode is not correct." };
-  redirect("/admin/pricing");
+  const staffId = String(formData.get("staffId") ?? "");
+  if (!(await startAdminSession(passcode, staffId))) return { error: "That passcode is not correct." };
+  redirect("/admin");
 }
 
 export async function logoutAction(): Promise<void> {
