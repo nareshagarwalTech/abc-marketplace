@@ -44,7 +44,7 @@ src/domain/     pure business rules (pricing, grades)
 src/db/         Drizzle schema, client, seed
 drizzle/        generated SQL migrations
 e2e/            Playwright specs
-kb/             knowledge base (source of truth for agents and the help chatbot)
+kb/             knowledge base (source of truth for agents and the console's Ask chat)
 ```
 
 ## Deploy (Vercel + Neon)
