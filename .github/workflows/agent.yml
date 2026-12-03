@@ -85,6 +85,23 @@ jobs:
           # 2 = escalated to a person, 3 = blocked / needs clarification: valid outcomes, not job failures.
           if [ "$code" = "1" ]; then exit 1; fi
 
+      - name: Report why Claude stopped
+        # The console reads this annotation to show the tech lead Claude's question or blocker. The message is
+        # %-encoded (workflow command rules), so text from the story can't start a new command.
+        if: always() && steps.agent.outputs.status != '' && steps.agent.outputs.status != 'pr_opened'
+        env:
+          RUN_DIR: ${{ steps.agent.outputs.run_dir }}
+          STATUS: ${{ steps.agent.outputs.status }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const s = JSON.parse(fs.readFileSync(process.env.RUN_DIR + "/summary.json", "utf8"));
+            const r = s.report ?? {};
+            const text = [r.blockerReason || r.summary || "No reason recorded.", ...(r.concerns ?? []).map((c) => "- " + c)].join("\n").slice(0, 6000);
+            const enc = text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+            console.log("::warning title=Claude stopped (" + process.env.STATUS + ")::" + enc);
+          ' || echo "No run summary to report."
+
       - name: Summary
         if: always()
         run: |
