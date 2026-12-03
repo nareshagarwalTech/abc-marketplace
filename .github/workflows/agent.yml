@@ -102,7 +102,7 @@ jobs:
             if (s.status !== "pr_opened") {
               const r = s.report ?? {};
               const failed = (s.gates ?? []).filter((g) => !g.passed).map((g) => "Failed check: " + g.name + ". " + g.detail.split("\n").slice(-3).join(" "));
-              const text = [...failed, r.blockerReason || r.summary || "No reason recorded.", ...(r.concerns ?? []).map((c) => "- " + c)].join("\n").slice(0, 6000);
+              const text = [...(s.error ? [s.error] : []), ...failed, s.error ? "" : r.blockerReason || r.summary || "No reason recorded.", ...(r.concerns ?? []).map((c) => "- " + c)].join("\n").slice(0, 6000);
               console.log("::warning title=Claude stopped (" + s.status + ")::" + enc(text));
             }
           ' || echo "No run summary to report."
