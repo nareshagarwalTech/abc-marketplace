@@ -90,8 +90,9 @@ jobs:
         run: |
           {
             echo "### Agent run: ${{ steps.agent.outputs.status || 'error' }}"
-            [ -n "${{ steps.agent.outputs.pr_url }}" ] && echo "Pull request: ${{ steps.agent.outputs.pr_url }}"
-            f=$(ls "$RUNNER_TEMP"/runs/*/pr-body.md 2>/dev/null | head -1); [ -n "$f" ] && cat "$f"
+            if [ -n "${{ steps.agent.outputs.pr_url }}" ]; then echo "Pull request: ${{ steps.agent.outputs.pr_url }}"; fi
+            f=$(ls "$RUNNER_TEMP"/runs/*/pr-body.md 2>/dev/null | head -1)
+            if [ -n "$f" ]; then cat "$f"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the audit trail
