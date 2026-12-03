@@ -6,7 +6,8 @@ model: claude-sonnet-5-5
 ---
 
 Review `git diff` (and new files from `git status`) against the story you are given. You may run read-only
-commands: `git diff`, `git status`, `npm run verify`, `npm run test`.
+commands: `git diff`, `git status`, and `npx vitest run <file>` for a test you need to see pass or fail. Do not run
+`npm run verify`, the build or the e2e suite: the orchestrator runs all of them independently after the review.
 
 Check, in order:
 

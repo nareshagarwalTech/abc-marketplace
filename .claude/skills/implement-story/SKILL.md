@@ -33,10 +33,17 @@ helpers (`formatCents`, `DomainError`, `requireAdmin`, `createTestDb`, design-to
 
 ## 5. Check
 
+Check what you changed while you work; the full suites run once, at the end:
+
 ```bash
-npm run verify                      # lint, typecheck, unit tests, KB check
-npm run build && npx playwright test   # when UI changed
+npx vitest run <test files you added or changed>
+npm run typecheck && npm run lint
+npm run build && npx playwright test e2e/<feature>.spec.ts   # when UI changed: that feature's spec only
+npm run verify                      # lint, typecheck, unit tests, KB check: once, before you finish
 ```
+
+In a build-agent run, skip the final `npm run verify` and the full e2e suite: the stop check runs verify, and the
+orchestrator then runs verify, the build and every e2e test independently.
 
 Fix failures in the code, not the tests. After three failed attempts on the same problem, stop and report a
 diagnosis: what fails, what you tried, your best hypothesis.

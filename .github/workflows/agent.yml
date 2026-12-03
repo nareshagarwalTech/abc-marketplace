@@ -54,7 +54,33 @@ jobs:
         run: |
           npm ci --prefix app
           npm ci --prefix citizen-dev-agent
-          npx --prefix app playwright install --with-deps chromium
+          echo "PLAYWRIGHT_VERSION=$(node -p 'require("./app/node_modules/@playwright/test/package.json").version')" >> "$GITHUB_ENV"
+
+      # Browsers are cached per Playwright version; the system libraries they need still install each run (apt).
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Install Playwright
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx --prefix app playwright install-deps chromium
+          else
+            npx --prefix app playwright install --with-deps chromium
+          fi
+
+      # Next.js build cache: the agent's build and the checks' build start warm. Saved after every run, keyed by commit.
+      - name: Cache Next.js build
+        uses: actions/cache@v6
+        with:
+          path: app/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-
+            nextjs-${{ runner.os }}-
 
       - name: Write work item
         # Passed through env, never interpolated into the script, so story text cannot inject shell commands.
@@ -75,6 +101,8 @@ jobs:
           CDA_CONSOLE_TOKEN: ${{ secrets.CDA_CONSOLE_TOKEN }}
           CDA_MODEL: ${{ vars.CDA_MODEL || 'claude-sonnet-5-5' }}
           CDA_MAX_BUDGET_USD: ${{ vars.CDA_MAX_BUDGET_USD || '5' }}
+          # Optional: pins thinking effort for every run; unset, high-risk stories get high and the rest medium.
+          CDA_EFFORT: ${{ vars.CDA_EFFORT }}
           RUN_ID: ${{ github.event.inputs.run_id || github.event.client_payload.run_id }}
         run: |
           set +e
