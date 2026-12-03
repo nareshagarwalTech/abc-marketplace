@@ -55,6 +55,7 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
   const { quote, device } = row;
   const expired = isQuoteExpired(quote.expiresAt);
   const recycleOnly = quote.priceCents === 0;
+  const hasBonus = !recycleOnly && quote.promoCode !== null && (quote.promoBonusCents ?? 0) > 0;
   const daysLeft = daysUntilExpiry(quote.expiresAt);
   const accepted = quote.status !== "quoted";
 
@@ -90,6 +91,26 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
                 )}
               </div>
             </div>
+            {hasBonus ? (
+              <dl className="space-y-1 bg-white/10 px-6 py-4 text-sm sm:px-8" data-testid="quote-promo">
+                <div className="flex justify-between gap-4">
+                  <dt>Promo code</dt>
+                  <dd className="font-semibold" data-testid="quote-promo-code">
+                    {quote.promoCode}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt>Bonus</dt>
+                  <dd className="font-semibold tabular-nums" data-testid="quote-bonus">
+                    +{formatCents(quote.promoBonusCents ?? 0)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt>Total</dt>
+                  <dd className="font-semibold tabular-nums">{formatCents(quote.priceCents)}</dd>
+                </div>
+              </dl>
+            ) : null}
             <div className="space-y-2 bg-black/15 px-6 py-4 sm:px-8">
               <p className="text-sm" data-testid="quote-expiry">
                 {expired
@@ -136,7 +157,14 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-24">
-          {quote.status === "quoted" && !expired && !recycleOnly ? <AcceptForm quoteId={quote.id} /> : null}
+          {quote.status === "quoted" && !expired && !recycleOnly ? (
+            <AcceptForm
+              quoteId={quote.id}
+              priceCents={quote.priceCents}
+              promoCode={hasBonus ? quote.promoCode : null}
+              promoBonusCents={hasBonus ? quote.promoBonusCents : null}
+            />
+          ) : null}
           {accepted ? (
             <div className="card space-y-3 border-brand/40 bg-mint" data-testid="accepted-card">
               <h2 className="flex items-center gap-2 font-bold">

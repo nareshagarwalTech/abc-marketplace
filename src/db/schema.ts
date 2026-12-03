@@ -59,6 +59,9 @@ export const quotes = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     /** The device's base price when the quote was made; a regrade uses it (kb/domain/trade-in-quotes.md). */
     basePriceCents: integer("base_price_cents"),
+    /** Promo code applied at creation (e.g. ABCFRIDAY) and its bonus; null when none. `priceCents` includes the bonus. */
+    promoCode: text("promo_code"),
+    promoBonusCents: integer("promo_bonus_cents"),
     /** Set when the customer accepts the quote; used by Support to find it and for the tracking page. */
     customerEmail: text("customer_email"),
     status: tradeInStatusEnum("status").notNull().default("quoted"),

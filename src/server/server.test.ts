@@ -1,10 +1,10 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
-import { devices, gradeMultipliers } from "@/db/schema";
+import { devices, gradeMultipliers, quotes } from "@/db/schema";
 import { DEMO_DEVICES } from "@/db/demo-data";
 import { SEED_DEVICES } from "@/db/seed";
-import { GRADES, calculateQuotePriceCents } from "@/domain/pricing";
+import { GRADES, applyPromoBonus, calculateQuotePriceCents } from "@/domain/pricing";
 import { ConfirmationRequiredError, DomainError } from "@/lib/errors";
 import { createTestDb } from "@/test/db";
 import { getGradeMultipliers, listActiveDevices, listGradeMultiplierRows } from "./catalog";
@@ -35,6 +35,69 @@ describe("createQuote", () => {
 
     const loaded = await getQuoteWithDevice(db, quote.id);
     expect(loaded?.device.model).toBe("iPhone 14");
+  });
+
+  describe("promo code", () => {
+    async function iphone14() {
+      // 128GB: base $290 in the seed.
+      const [device] = await db
+        .select()
+        .from(devices)
+        .where(and(eq(devices.model, "iPhone 14"), eq(devices.storageGb, 128)));
+      return device;
+    }
+
+    it("AC2: an empty code stores no code and no bonus", async () => {
+      const device = await iphone14();
+      const quote = await createQuote(db, { deviceId: device.id, grade: "B", promoCode: "" });
+      expect(quote.promoCode).toBeNull();
+      expect(quote.promoBonusCents).toBeNull();
+      expect(quote.priceCents).toBe(23_200);
+    });
+
+    it("AC3: ABCFRIDAY stores the code and bonus, and the total equals the shared calculation the form uses", async () => {
+      const device = await iphone14();
+      const [multiplier] = await db.select().from(gradeMultipliers).where(eq(gradeMultipliers.grade, "B"));
+      const shared = applyPromoBonus(
+        calculateQuotePriceCents(device.basePriceCents, multiplier.multiplierBps),
+        "ABCFRIDAY",
+      );
+      const quote = await createQuote(db, { deviceId: device.id, grade: "B", promoCode: " abcfriday " });
+      // $290 x 80% = $232.00; bonus 5% = $11.60; total $243.60
+      expect(quote.promoCode).toBe("ABCFRIDAY");
+      expect(quote.promoBonusCents).toBe(1_160);
+      expect(quote.priceCents).toBe(24_360);
+      expect(quote.priceCents).toBe(shared.totalCents);
+      const loaded = await getQuoteWithDevice(db, quote.id);
+      expect(loaded?.quote.promoCode).toBe("ABCFRIDAY");
+      expect(loaded?.quote.promoBonusCents).toBe(1_160);
+    });
+
+    it("AC5: an unrecognised code creates no quote and returns an error", async () => {
+      const device = await iphone14();
+      const before = (await db.select().from(quotes)).length;
+      await expect(createQuote(db, { deviceId: device.id, grade: "B", promoCode: "SAVE10" })).rejects.toMatchObject({
+        code: "PROMO_CODE_INVALID",
+      });
+      expect((await db.select().from(quotes)).length).toBe(before);
+    });
+
+    it("AC6: a recycle-only quote with ABCFRIDAY shows no bonus", async () => {
+      const [cheap] = await db
+        .insert(devices)
+        .values({ brand: "Test", model: "Recycle only", storageGb: 16, basePriceCents: 2_000, active: true })
+        .returning();
+      try {
+        const quote = await createQuote(db, { deviceId: cheap.id, grade: "D", promoCode: "ABCFRIDAY" }); // $20 x 20% = $4 < $5
+        expect(quote.priceCents).toBe(0);
+        expect(quote.promoCode).toBeNull();
+        expect(quote.promoBonusCents).toBeNull();
+      } finally {
+        // Other tests in this file count devices and quotes, so leave the shared database as we found it.
+        await db.delete(quotes).where(eq(quotes.deviceId, cheap.id));
+        await db.delete(devices).where(eq(devices.id, cheap.id));
+      }
+    });
   });
 
   it("refuses inactive devices", async () => {

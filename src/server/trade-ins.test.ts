@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
 import { devices, listings } from "@/db/schema";
@@ -16,6 +16,15 @@ beforeAll(async () => {
 async function newQuote(model = "iPhone 14", grade: "A" | "B" | "C" | "D" = "B", now = new Date()) {
   const [device] = await db.select().from(devices).where(eq(devices.model, model)).limit(1);
   return createQuote(db, { deviceId: device.id, grade }, now);
+}
+
+/** iPhone 14 128GB: base $290 in the seed (the 256GB model has a different price). */
+async function iphone14_128() {
+  const [device] = await db
+    .select()
+    .from(devices)
+    .where(and(eq(devices.model, "iPhone 14"), eq(devices.storageGb, 128)));
+  return device;
 }
 
 describe("trade-in lifecycle", () => {
@@ -64,6 +73,29 @@ describe("trade-in lifecycle", () => {
     expect(graded.finalPriceCents).toBe(15_900); // $290 x 55% = $159.50 → $159
     expect(graded.regradeReason).toBe("Cracked back glass");
     await db.update(devices).set({ basePriceCents: 29_000 }).where(eq(devices.id, quote.deviceId));
+  });
+
+  it("AC7: regrading B to C applies the 5% bonus to the regraded price", async () => {
+    const device = await iphone14_128();
+    const quote = await createQuote(db, { deviceId: device.id, grade: "B", promoCode: "ABCFRIDAY" });
+    expect(quote.priceCents).toBe(24_360); // $232 + $11.60
+    await acceptQuote(db, quote.id, { email: "promo@example.com", payoutMethod: "bank_transfer" });
+    await markReceived(db, quote.id);
+    const graded = await gradeTradeIn(db, quote.id, { finalGrade: "C", reason: "Dents on the frame" });
+    expect(graded.finalPriceCents).toBe(16_695); // $290 x 55% = $159.50 -> $159, + 5% = $7.95 -> $166.95
+  });
+
+  it("AC7: an unchanged grade keeps the quoted total, and a quote without a code gets no bonus on regrade", async () => {
+    const device = await iphone14_128();
+    const same = await createQuote(db, { deviceId: device.id, grade: "B", promoCode: "ABCFRIDAY" });
+    await acceptQuote(db, same.id, { email: "same@example.com", payoutMethod: "cheque" });
+    await markReceived(db, same.id);
+    expect((await gradeTradeIn(db, same.id, { finalGrade: "B" })).finalPriceCents).toBe(24_360);
+
+    const plain = await createQuote(db, { deviceId: device.id, grade: "B" }); // no code: regrade has no bonus
+    await acceptQuote(db, plain.id, { email: "plain@example.com", payoutMethod: "cheque" });
+    await markReceived(db, plain.id);
+    expect((await gradeTradeIn(db, plain.id, { finalGrade: "C", reason: "Dents" })).finalPriceCents).toBe(15_900);
   });
 
   it("doesn't let steps be skipped", async () => {

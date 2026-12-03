@@ -5,8 +5,8 @@ audience: internal
 module: quotes
 owner: pricing-team
 status: current
-updated: 2026-12-02
-related: [domain.trade-in-quotes, domain.grading]
+updated: 2026-12-03
+related: [domain.trade-in-quotes, domain.grading, features.admin-pricing, support.faq-trade-in]
 ---
 
 # Feature: instant trade-in quote
@@ -30,7 +30,7 @@ On that page they can **accept** the price (email + payout method), which starts
 **Behaviour**
 
 - **Live price.** As the customer picks a phone and a condition, "Your price" updates on the page before they submit.
-  It uses the same rule as the server (`calculateQuotePriceCents`), so it always matches the quote. With only a phone
+  It uses the same rule as the server (`calculateQuotePriceCents`, plus `applyPromoBonus` when a code is entered), so it always matches the quote. With only a phone
   chosen it shows "Up to $X" (`bestOfferCents`). Each condition card also shows its price for the chosen phone.
 - **Brand filter.** Brand buttons above the Device list narrow it to one brand ("All brands" shows every phone).
 - **Preselected phone.** `/quote?device=<id>` preselects that phone (used by the home page's popular phones).
@@ -39,12 +39,28 @@ On that page they can **accept** the price (email + payout method), which starts
 - The quote page shows a countdown bar to expiry, "What happens next" (send it free, we inspect it, get paid), and
   payout choices as cards.
 
-- Validation messages: "Choose a device", "Choose a condition".
+- **Promo code.** An optional, labelled "Promo code (optional)" field below the condition step (also in the home hero,
+  since it is the same `QuoteForm`). Typing **ABCFRIDAY** (case and surrounding spaces ignored) adds 5% to "Your
+  price" live, with a line "Includes ABCFRIDAY bonus: +$11.60" (iPhone 14 128GB grade B: $232.00 becomes $243.60). The
+  form uses `applyPromoBonus` from `src/domain/pricing.ts`, the same function `createQuote` and the regrade use, so
+  the live price equals the quote. The rule is in `domain.trade-in-quotes` ("Promo bonus").
+  - Empty code: normal price, nothing recorded. Unknown code: no quote is created and the error "That promo code
+    isn't recognised." (`role="alert"`) shows next to the field with the typed value kept; the field has
+    `aria-invalid` and `aria-describedby` pointing at the error (and at the bonus line when there is one).
+  - Recycle-only results get no bonus and record no code.
+  - The quote page shows code, bonus and total when a bonus exists; the accept step says "You're accepting $243.60
+    including a $11.60 bonus with code ABCFRIDAY". The code and bonus are stored on the quote (`promo_code`,
+    `promo_bonus_cents`); `price_cents` is the total.
+  - Not in the price report (`features.admin-pricing`).
+- Validation messages: "Choose a device", "Choose a condition", "That promo code isn't recognised."
 - Recycle-only quotes show "Free recycling" instead of a price.
 - Unknown or malformed quote ids show the not-found page.
 - Accepting needs a valid, unexpired, non-recycle quote that isn't already accepted.
 - Tracking needs both the quote reference and the email used to accept; either alone reveals nothing.
-- Test ids: `quote-card`, `quote-price`, `quote-expiry`, `accepted-card`, `tracking`.
+- Test ids: `quote-card`, `quote-price`, `quote-expiry`, `accepted-card`, `tracking`, `live-price`, `live-bonus`
+  (form bonus line), `quote-promo`, `quote-promo-code`, `quote-bonus` (quote page), `accept-price`, `accept-promo`
+  (accept step). Promo tests: `src/domain/pricing.test.ts`, `src/server/server.test.ts`,
+  `src/server/trade-ins.test.ts`, `e2e/quote.spec.ts` (no e2e for recycle-only: no seeded device is below $5).
 
 ## Not yet built
 

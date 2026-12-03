@@ -2,6 +2,7 @@
 
 import { ArrowRight, Landmark, Mail } from "lucide-react";
 import { useActionState } from "react";
+import { formatCents } from "@/lib/money";
 import { acceptQuoteAction, type AcceptState } from "../actions";
 
 const PAYOUTS = [
@@ -9,7 +10,17 @@ const PAYOUTS = [
   { value: "cheque", label: "Cheque", note: "Posted to you", icon: Mail },
 ] as const;
 
-export function AcceptForm({ quoteId }: { quoteId: string }) {
+export function AcceptForm({
+  quoteId,
+  priceCents,
+  promoCode,
+  promoBonusCents,
+}: {
+  quoteId: string;
+  priceCents: number;
+  promoCode: string | null;
+  promoBonusCents: number | null;
+}) {
   const [state, formAction, pending] = useActionState<AcceptState, FormData>(acceptQuoteAction, {});
   if (state.accepted) return null; // the page re-renders with the accepted state
   return (
@@ -20,6 +31,16 @@ export function AcceptForm({ quoteId }: { quoteId: string }) {
         </h2>
         <p className="text-sm text-muted">It takes a few seconds. You can track your trade-in afterwards.</p>
       </div>
+      <p className="text-sm" data-testid="accept-price">
+        You&apos;re accepting <strong className="tabular-nums">{formatCents(priceCents)}</strong>
+        {promoCode && promoBonusCents ? (
+          <span data-testid="accept-promo">
+            {" "}
+            including a {formatCents(promoBonusCents)} bonus with code {promoCode}
+          </span>
+        ) : null}
+        .
+      </p>
       <input type="hidden" name="quoteId" value={quoteId} />
       <div>
         <label htmlFor="email" className="label">

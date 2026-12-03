@@ -71,6 +71,36 @@ export function calculateQuotePriceCents(basePriceCents: number, multiplierBps: 
   return wholeDollars < MIN_PAYOUT_CENTS ? 0 : wholeDollars;
 }
 
+/**
+ * Promo codes a customer can enter on the quote form (kb/domain/trade-in-quotes.md, "Promo bonus").
+ * Part 1: one code, no expiry, no use limit. Bonus is in basis points of the computed price.
+ */
+export const PROMO_CODES = { ABCFRIDAY: { bonusBps: 500 } } as const;
+export type PromoCode = keyof typeof PROMO_CODES;
+
+/** Trim and upper-case what the customer typed; a blank entry means "no code" (null). */
+export function normalizePromoCode(raw: string | null | undefined): string | null {
+  const code = (raw ?? "").trim().toUpperCase();
+  return code === "" ? null : code;
+}
+
+export function isPromoCode(code: string): code is PromoCode {
+  return Object.hasOwn(PROMO_CODES, code);
+}
+
+export type PromoResult = { code: PromoCode | null; bonusCents: number; totalCents: number };
+
+/**
+ * Adds the promo bonus to an already computed quote price: 5% of that price (so after the grade multiplier),
+ * rounded to the nearest cent. No bonus without a code or for recycle-only prices (below MIN_PAYOUT_CENTS, incl. 0).
+ * Shared by the quote form, createQuote and regrade so the live price always equals the server price.
+ */
+export function applyPromoBonus(priceCents: number, code: PromoCode | null): PromoResult {
+  if (code === null || priceCents < MIN_PAYOUT_CENTS) return { code: null, bonusCents: 0, totalCents: priceCents };
+  const bonusCents = Math.round((priceCents * PROMO_CODES[code].bonusBps) / MAX_MULTIPLIER_BPS);
+  return { code, bonusCents, totalCents: priceCents + bonusCents };
+}
+
 export function quoteExpiresAt(createdAt: Date): Date {
   return new Date(createdAt.getTime() + QUOTE_VALIDITY_DAYS * DAY_MS);
 }
