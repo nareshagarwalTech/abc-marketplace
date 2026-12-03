@@ -7,19 +7,15 @@ const schema = z.object({
   DATABASE_URL: z.url().optional(),
   /** Directory for the embedded database. Unset = in-memory (fresh on every start). */
   PGLITE_DIR: z.string().min(1).optional(),
-  /**
-   * Where the customer help chat lives (differs per environment). Optional: when unset or empty the Help link is
-   * hidden. Only http(s) is allowed so a bad value can never become a `javascript:` link.
-   * See kb/features/help-link.md.
-   */
-  HELP_CHAT_URL: z.preprocess(
-    (value) => (value === "" ? undefined : value),
-    z.url({ protocol: /^https?$/, error: "HELP_CHAT_URL must be a valid http(s) URL" }).optional(),
-  ),
   ADMIN_PASSCODE: z.string().min(8, "ADMIN_PASSCODE must be at least 8 characters"),
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
-  /** The Citizen Development console: "Request a change", the help chat and the "What's new" feed. Not a secret. */
+  /** The Citizen Development console: "Request a change", the "What's new" feed and customer feedback. Not a secret. */
   CONSOLE_URL: z.url().default("https://citizen-dev-agent.vercel.app"),
+  /**
+   * Shared key the console checks on every feedback post (CONSOLE_URL + /api/feedback). Server-only, never sent to
+   * browsers. Unset: feedback isn't forwarded (outside production it is accepted and logged; in production it fails).
+   */
+  FEEDBACK_TOKEN: z.preprocess((v) => (v ? v : undefined), z.string().min(24, "FEEDBACK_TOKEN must be at least 24 characters").optional()),
 });
 
 export type Env = z.infer<typeof schema>;

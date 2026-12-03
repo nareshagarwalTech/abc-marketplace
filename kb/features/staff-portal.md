@@ -5,7 +5,7 @@ audience: internal
 module: admin
 owner: platform-team
 status: current
-updated: 2026-12-01
+updated: 2026-12-03
 related: [features.admin-pricing, domain.trade-in-quotes, standards.security]
 ---
 
@@ -30,7 +30,8 @@ work in one portal with a screen per department. The dashboard shows how the bus
   read from the console's feed (`CONSOLE_URL/api/shipped`, `src/server/shipped.ts`). If the console can't be reached,
   the page says so and everything else works.
 - **Built by Claude** notes on each screen (`shipped-here.tsx`) show shipped stories for that screen's modules.
-- **Help** in the customer header opens the help chat at `HELP_CHAT_URL` (hidden when unset; see `features.help-link`).
+- Customers have no chat: they send feedback with the **Send feedback** button, which the console groups for the
+  product owner (see `features.feedback-button`).
 
 `CONSOLE_URL` (not a secret) defaults to the deployed console.
 

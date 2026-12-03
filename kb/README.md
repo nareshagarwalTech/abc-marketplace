@@ -13,12 +13,12 @@ related: []
 
 This folder is ABC Co's single source of truth for **what the product does and why**. People and agents use it:
 
-| Reader                | Uses it for                                                        |
-| --------------------- | ------------------------------------------------------------------ |
-| Story agent           | Grounding new Jira stories in existing rules and features          |
-| Build agent           | Understanding the domain before changing code                      |
-| Customer help chatbot | Answering customer questions (only `audience: customer` or `both`) |
-| People                | Onboarding, reviews, support                                       |
+| Reader           | Uses it for                                                 |
+| ---------------- | ----------------------------------------------------------- |
+| Story agent      | Grounding new Jira stories in existing rules and features   |
+| Build agent      | Understanding the domain before changing code               |
+| Console Ask chat | Answering staff questions about the product, with citations |
+| People           | Onboarding, reviews, support                                |
 
 ## Folders
 

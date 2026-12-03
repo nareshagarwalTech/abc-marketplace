@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
-import { HelpLink } from "./help-link";
+import { FeedbackWidget } from "./feedback-widget";
 import { HideOnAdmin } from "./hide-on-admin";
 import { NavItems, SiteNavLinks } from "./site-nav";
 import "./globals.css";
@@ -70,12 +70,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Suspense fallback={<NavItems pathname="" />}>
                 <SiteNavLinks />
               </Suspense>
-              {/* Suspense: usePathname() in HideOnAdmin and connection() in HelpLink are request-time values. */}
-              <Suspense fallback={null}>
-                <HideOnAdmin>
-                  <HelpLink />
-                </HideOnAdmin>
-              </Suspense>
             </ul>
           </nav>
         </header>
@@ -111,6 +105,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </p>
           </div>
         </footer>
+        {/* Customers only. Suspense: usePathname() in HideOnAdmin is a request-time value. */}
+        <Suspense fallback={null}>
+          <HideOnAdmin>
+            <FeedbackWidget />
+          </HideOnAdmin>
+        </Suspense>
       </body>
     </html>
   );

@@ -5,7 +5,7 @@ audience: internal
 module: platform
 owner: platform-team
 status: current
-updated: 2026-12-02
+updated: 2026-12-03
 related: [features.quote-page, domain.grading, domain.payouts, support.faq-trade-in]
 ---
 
@@ -36,7 +36,7 @@ to wholesale.
 - **Brand.** Logo: a phone inside a circular renew arrow. Colours: brand green, deep green for bold bands, mint for
   soft fills, sun yellow for price highlights. Type: Plus Jakarta Sans, self-hosted by `next/font`.
 - The header's "Get a quote" link is styled as the main button; the header links' names and order are fixed by
-  `e2e/help-link.spec.ts`.
+  `e2e/header.spec.ts`. There is no Help or chat link: customers use the feedback button (`features.feedback-button`).
 
 ## Not yet built
 
