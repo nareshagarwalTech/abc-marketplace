@@ -29,17 +29,17 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out the app (agent token, so its PR triggers CI)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: app
           fetch-depth: 0
           token: ${{ secrets.AGENT_GH_TOKEN }}
 
       - name: Check out the agent platform
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: nareshagarwalTech/citizen-dev-agent
-          path: _cda
+          path: citizen-dev-agent
           token: ${{ secrets.AGENT_GH_TOKEN }}
 
       - uses: actions/setup-node@v7
@@ -48,12 +48,12 @@ jobs:
           cache: npm
           cache-dependency-path: |
             app/package-lock.json
-            _cda/package-lock.json
+            citizen-dev-agent/package-lock.json
 
       - name: Install
         run: |
           npm ci --prefix app
-          npm ci --prefix _cda
+          npm ci --prefix citizen-dev-agent
           npx --prefix app playwright install --with-deps chromium
 
       - name: Write work item
@@ -67,7 +67,7 @@ jobs:
 
       - name: Run agent
         id: agent
-        working-directory: _cda/packages/runner
+        working-directory: citizen-dev-agent/packages/runner
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           AGENT_GH_TOKEN: ${{ secrets.AGENT_GH_TOKEN }}
@@ -85,21 +85,26 @@ jobs:
           # 2 = escalated to a person, 3 = blocked / needs clarification: valid outcomes, not job failures.
           if [ "$code" = "1" ]; then exit 1; fi
 
-      - name: Report why Claude stopped
-        # The console reads this annotation to show the tech lead Claude's question or blocker. The message is
-        # %-encoded (workflow command rules), so text from the story can't start a new command.
-        if: always() && steps.agent.outputs.status != '' && steps.agent.outputs.status != 'pr_opened'
+      - name: Report the run to the console
+        # Two annotations the console reads when the run ends: the run's cost, turns and timing (always), and, when no
+        # pull request was opened ready for review, why Claude stopped. Messages are %-encoded (workflow command
+        # rules), so text from the story can't start a new command.
+        if: always() && steps.agent.outputs.run_dir != ''
         env:
           RUN_DIR: ${{ steps.agent.outputs.run_dir }}
-          STATUS: ${{ steps.agent.outputs.status }}
         run: |
           node -e '
             const fs = require("fs");
             const s = JSON.parse(fs.readFileSync(process.env.RUN_DIR + "/summary.json", "utf8"));
-            const r = s.report ?? {};
-            const text = [r.blockerReason || r.summary || "No reason recorded.", ...(r.concerns ?? []).map((c) => "- " + c)].join("\n").slice(0, 6000);
-            const enc = text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
-            console.log("::warning title=Claude stopped (" + process.env.STATUS + ")::" + enc);
+            const enc = (t) => t.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+            const metrics = { status: s.status, costUsd: s.costUsd, turns: s.turns, timing: s.timing ?? null };
+            console.log("::notice title=Claude run metrics::" + enc(JSON.stringify(metrics)));
+            if (s.status !== "pr_opened") {
+              const r = s.report ?? {};
+              const failed = (s.gates ?? []).filter((g) => !g.passed).map((g) => "Failed check: " + g.name + ". " + g.detail.split("\n").slice(-3).join(" "));
+              const text = [...failed, r.blockerReason || r.summary || "No reason recorded.", ...(r.concerns ?? []).map((c) => "- " + c)].join("\n").slice(0, 6000);
+              console.log("::warning title=Claude stopped (" + s.status + ")::" + enc(text));
+            }
           ' || echo "No run summary to report."
 
       - name: Summary
@@ -114,7 +119,7 @@ jobs:
 
       - name: Keep the audit trail
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agent-run-${{ github.run_id }}
           path: ${{ runner.temp }}/runs
