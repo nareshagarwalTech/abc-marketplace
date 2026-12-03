@@ -15,7 +15,10 @@ const schema = z.object({
    * Shared key the console checks on every feedback post (CONSOLE_URL + /api/feedback). Server-only, never sent to
    * browsers. Unset: feedback isn't forwarded (outside production it is accepted and logged; in production it fails).
    */
-  FEEDBACK_TOKEN: z.preprocess((v) => (v ? v : undefined), z.string().min(24, "FEEDBACK_TOKEN must be at least 24 characters").optional()),
+  FEEDBACK_TOKEN: z.preprocess(
+    (v) => (v ? v : undefined),
+    z.string().min(24, "FEEDBACK_TOKEN must be at least 24 characters").optional(),
+  ),
 });
 
 export type Env = z.infer<typeof schema>;

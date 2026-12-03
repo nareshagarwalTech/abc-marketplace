@@ -16,14 +16,14 @@ of feedback it is (an idea, a problem, something else), the message, and an opti
 chatbot: customers don't get automated answers. The message goes to the delivery console, where similar feedback is
 grouped and the product owner decides whether to turn it into a request (a story) or dismiss it.
 
-| Item          | Location                                                                   |
-| ------------- | -------------------------------------------------------------------------- |
-| Button + form | `src/app/feedback-widget.tsx` (mounted in `src/app/layout.tsx`)            |
-| Server Action | `src/app/feedback-actions.ts` (`sendFeedbackAction`)                       |
-| Forwarding    | `src/server/feedback.ts` (`feedbackSchema`, `forwardFeedback`)             |
+| Item          | Location                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| Button + form | `src/app/feedback-widget.tsx` (mounted in `src/app/layout.tsx`)                              |
+| Server Action | `src/app/feedback-actions.ts` (`sendFeedbackAction`)                                         |
+| Forwarding    | `src/server/feedback.ts` (`feedbackSchema`, `forwardFeedback`)                               |
 | Config        | `FEEDBACK_TOKEN` (posts to `CONSOLE_URL` + `/api/feedback`) in `src/lib/env.ts`, server only |
-| Unit tests    | `src/server/feedback.test.ts`                                              |
-| E2E tests     | `e2e/feedback.spec.ts`                                                     |
+| Unit tests    | `src/server/feedback.test.ts`                                                                |
+| E2E tests     | `e2e/feedback.spec.ts`                                                                       |
 
 **Behaviour**
 
