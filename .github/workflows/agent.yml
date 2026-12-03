@@ -125,7 +125,8 @@ jobs:
             const fs = require("fs");
             const s = JSON.parse(fs.readFileSync(process.env.RUN_DIR + "/summary.json", "utf8"));
             const enc = (t) => t.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
-            const metrics = { status: s.status, costUsd: s.costUsd, turns: s.turns, timing: s.timing ?? null };
+            const gates = (s.gates ?? []).map((g) => ({ name: g.name, passed: g.passed, detail: g.detail.split("\n").slice(-3).join(" ").slice(0, 300) }));
+            const metrics = { status: s.status, costUsd: s.costUsd, turns: s.turns, timing: s.timing ?? null, gates };
             console.log("::notice title=Claude run metrics::" + enc(JSON.stringify(metrics)));
             if (s.status !== "pr_opened") {
               const r = s.report ?? {};
