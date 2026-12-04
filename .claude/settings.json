@@ -19,6 +19,7 @@
     "deny": [
       "Edit(/.github/**)",
       "Edit(/.claude/**)",
+      "Edit(/CLAUDE.md)",
       "Edit(/src/lib/auth.ts)",
       "Edit(/kb/README.md)",
       "Edit(/package.json)",
@@ -26,6 +27,7 @@
       "Edit(/allowed-deps.json)",
       "Write(/.github/**)",
       "Write(/.claude/**)",
+      "Write(/CLAUDE.md)",
       "Write(/src/lib/auth.ts)",
       "Write(/package.json)",
       "Read(/.env*)",
