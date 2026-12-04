@@ -5,8 +5,8 @@ audience: internal
 module: platform
 owner: platform-team
 status: current
-updated: 2026-12-03
-related: [features.quote-page, domain.grading, domain.payouts, support.faq-trade-in]
+updated: 2026-12-04
+related: [features.promo-banner, features.quote-page, domain.grading, domain.payouts, support.faq-trade-in]
 ---
 
 # Feature: home page and brand
@@ -35,6 +35,8 @@ to wholesale.
   the knowledge base doesn't state.
 - **Brand.** Logo: a phone inside a circular renew arrow. Colours: brand green, deep green for bold bands, mint for
   soft fills, sun yellow for price highlights. Type: Plus Jakarta Sans, self-hosted by `next/font`.
+- During the Black Friday dates a dismissible banner sits above the header on every public page
+  (`features.promo-banner`). It does not change the header links or their order.
 - The header's "Get a quote" link is styled as the main button; the header links' names and order are fixed by
   `e2e/header.spec.ts`. There is no Help or chat link: customers use the feedback button (`features.feedback-button`).
 

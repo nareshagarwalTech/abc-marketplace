@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
 import { FeedbackWidget } from "./feedback-widget";
 import { HideOnAdmin } from "./hide-on-admin";
+import { PromoBanner } from "./promo-banner";
 import { NavItems, SiteNavLinks } from "./site-nav";
 import "./globals.css";
 
@@ -54,6 +55,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
           Skip to content
         </a>
+        {/* Customers only; shown by date in the browser so no date is baked in at build time. */}
+        <Suspense fallback={null}>
+          <HideOnAdmin>
+            <PromoBanner />
+          </HideOnAdmin>
+        </Suspense>
         <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
           <nav
             aria-label="Main"
