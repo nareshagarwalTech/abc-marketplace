@@ -3,26 +3,37 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
-import { toUserMessage } from "@/lib/errors";
+import { DomainError, toUserMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/money";
 import { deviceLabel } from "@/server/catalog";
 import { createQuote, createQuoteInput } from "@/server/quotes";
 import { acceptQuote, trackTradeIn } from "@/server/trade-ins";
 
-export type QuoteFormState = { error?: string };
+/** `promoError` belongs to the promo field; `promoCode` echoes what the customer typed so it is kept on error. */
+export type QuoteFormState = { error?: string; promoError?: string; promoCode?: string };
 
 export async function createQuoteAction(_prev: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
+  const promoValue = formData.get("promoCode");
+  const promoCode = typeof promoValue === "string" ? promoValue : "";
   const parsed = createQuoteInput.safeParse({
     deviceId: formData.get("deviceId") || undefined,
     grade: formData.get("grade") || undefined,
+    promoCode,
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your input." };
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    if (issue?.path[0] === "promoCode") return { promoError: issue.message, promoCode };
+    return { error: issue?.message ?? "Please check your input.", promoCode };
+  }
 
   let quoteId: string;
   try {
     quoteId = (await createQuote(await getDb(), parsed.data)).id;
   } catch (error) {
-    return { error: toUserMessage(error, "createQuoteAction") };
+    if (error instanceof DomainError && error.code === "PROMO_CODE_INVALID") {
+      return { promoError: error.message, promoCode };
+    }
+    return { error: toUserMessage(error, "createQuoteAction"), promoCode };
   }
   redirect(`/quote/${quoteId}`);
 }

@@ -5,11 +5,14 @@ import {
   GRADE_LABELS,
   MIN_PAYOUT_CENTS,
   QUOTE_VALIDITY_DAYS,
+  applyPromoBonus,
   bestOfferCents,
   calculateQuotePriceCents,
   daysUntilExpiry,
   formatGradeWithLabel,
+  isPromoCode,
   isQuoteExpired,
+  normalizePromoCode,
   percentChange,
   quoteExpiresAt,
   requiresPriceConfirmation,
@@ -127,6 +130,51 @@ describe('best offer (home page "up to" price)', () => {
   });
   it("is 0 when every grade is below the minimum payout", () => {
     expect(bestOfferCents(400, defaults)).toBe(0);
+  });
+});
+
+describe("promo bonus", () => {
+  // iPhone 14 128GB: base $290 with the default multipliers (seed).
+  it("AC1: grade B $232 gets a $11.60 bonus, total $243.60", () => {
+    expect(applyPromoBonus(23_200, "ABCFRIDAY")).toEqual({ code: "ABCFRIDAY", bonusCents: 1_160, totalCents: 24_360 });
+  });
+
+  it("AC1: grade A $290 gets $14.50, total $304.50", () => {
+    expect(applyPromoBonus(29_000, "ABCFRIDAY")).toEqual({ code: "ABCFRIDAY", bonusCents: 1_450, totalCents: 30_450 });
+  });
+
+  it("AC1: grade C $159 (159.50 rounded down) gets $7.95, total $166.95", () => {
+    const price = calculateQuotePriceCents(29_000, 5_500);
+    expect(price).toBe(15_900);
+    expect(applyPromoBonus(price, "ABCFRIDAY")).toEqual({ code: "ABCFRIDAY", bonusCents: 795, totalCents: 16_695 });
+  });
+
+  it("rounds the bonus to the nearest cent", () => {
+    expect(applyPromoBonus(510, "ABCFRIDAY").bonusCents).toBe(26); // 25.5 cents -> 26
+    expect(applyPromoBonus(509, "ABCFRIDAY").bonusCents).toBe(25); // 25.45 cents -> 25
+  });
+
+  it("AC2: no code means no bonus", () => {
+    expect(applyPromoBonus(23_200, null)).toEqual({ code: null, bonusCents: 0, totalCents: 23_200 });
+  });
+
+  it("AC6: a recycle-only price of 0 gets no bonus", () => {
+    expect(applyPromoBonus(0, "ABCFRIDAY")).toEqual({ code: null, bonusCents: 0, totalCents: 0 });
+  });
+
+  it("AC6: a price below the $5 minimum gets no bonus; exactly $5 does", () => {
+    expect(applyPromoBonus(MIN_PAYOUT_CENTS - 1, "ABCFRIDAY").bonusCents).toBe(0);
+    expect(applyPromoBonus(MIN_PAYOUT_CENTS, "ABCFRIDAY").bonusCents).toBe(25);
+  });
+
+  it("AC1/AC5: normalises case and spaces; blank is no code; anything else is not a promo code", () => {
+    expect(normalizePromoCode("  abcfriday ")).toBe("ABCFRIDAY");
+    expect(normalizePromoCode("")).toBeNull();
+    expect(normalizePromoCode("   ")).toBeNull();
+    expect(normalizePromoCode(undefined)).toBeNull();
+    expect(isPromoCode("ABCFRIDAY")).toBe(true);
+    expect(isPromoCode("ABCFRIDAY2")).toBe(false);
+    expect(isPromoCode("toString")).toBe(false);
   });
 });
 

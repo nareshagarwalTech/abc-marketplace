@@ -5,7 +5,7 @@ audience: internal
 module: admin
 owner: pricing-team
 status: current
-updated: 2026-12-01
+updated: 2026-12-03
 related: [domain.grading, domain.trade-in-quotes, standards.security]
 ---
 
@@ -63,6 +63,8 @@ no edit controls, and it shows no price history or inactive devices.
   multipliers and calls `calculateQuotePriceCents` for every cell, so it matches quotes exactly (base price x
   multiplier, rounded down to a whole dollar; see `domain/trade-in-quotes.md`). Nothing is stored; every load reads
   current values, so base price or multiplier changes show on the next reload.
+- **Promo bonuses are not included.** The report shows the price before any promo code (e.g. ABCFRIDAY); a customer
+  who enters a code is offered 5% more (`domain.trade-in-quotes`).
 - **Recycle only:** a result below the $5 minimum payout (calculated as 0) is shown as "Recycle only" instead of a price.
 - **Empty state:** with no active devices the page shows "There are no active devices to report on." instead of a table.
 - **Accessibility:** the table has a (screen-reader-only) caption, `th scope="col"` column headers and the model as a

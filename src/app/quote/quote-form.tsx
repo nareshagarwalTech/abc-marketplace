@@ -20,10 +20,14 @@ import {
   GRADE_DEFINITIONS,
   GRADE_LABELS,
   QUOTE_VALIDITY_DAYS,
+  applyPromoBonus,
   bestOfferCents,
   calculateQuotePriceCents,
+  isPromoCode,
+  normalizePromoCode,
   type Grade,
 } from "@/domain/pricing";
+import { formatCents } from "@/lib/money";
 import { createQuoteAction, type QuoteFormState } from "./actions";
 
 const GRADE_ICON: Record<Grade, LucideIcon> = { A: Sparkles, B: Smartphone, C: SmartphoneNfc, D: Wrench };
@@ -55,10 +59,27 @@ export function QuoteForm({
   const [brand, setBrand] = useState<string>(initial?.brand ?? "");
   const [deviceId, setDeviceId] = useState<string>(initial ? String(initial.id) : "");
   const [grade, setGrade] = useState<Grade | "">("");
+  // Controlled, so the entered code is kept after the server rejects it (the form is reset after each action).
+  const [promoInput, setPromoInput] = useState<string>("");
 
   const shown = brand ? devices.filter((d) => d.brand === brand) : devices;
   const device = devices.find((d) => String(d.id) === deviceId);
-  const price = device && grade ? calculateQuotePriceCents(device.basePriceCents, multipliers[grade] ?? 0) : null;
+  const basePrice = device && grade ? calculateQuotePriceCents(device.basePriceCents, multipliers[grade] ?? 0) : null;
+  // The same shared rule createQuote uses, so "Your price" equals the quote. Unknown codes add nothing live;
+  // the server rejects them on submit.
+  const enteredCode = normalizePromoCode(promoInput);
+  const promo =
+    basePrice !== null
+      ? applyPromoBonus(basePrice, enteredCode !== null && isPromoCode(enteredCode) ? enteredCode : null)
+      : null;
+  const price = promo ? promo.totalCents : null;
+  const hasBonus = promo !== null && promo.bonusCents > 0;
+  const idPrefix = compact ? "hero-" : "";
+  const promoErrorId = `${idPrefix}promoCode-error`;
+  const promoBonusId = `${idPrefix}promoCode-bonus`;
+  const promoDescribedBy = [state.promoError ? promoErrorId : null, hasBonus ? promoBonusId : null]
+    .filter(Boolean)
+    .join(" ");
   const upTo = device ? bestOfferCents(device.basePriceCents, multipliers) : null;
 
   function chooseBrand(b: string) {
@@ -81,7 +102,9 @@ export function QuoteForm({
             <Recycle size={22} aria-hidden="true" /> Free recycling
           </p>
         ) : (
-          <p className="font-display mt-1 text-4xl font-extrabold tabular-nums">{dollars(price)}</p>
+          <p className="font-display mt-1 text-4xl font-extrabold tabular-nums">
+            {hasBonus ? formatCents(price) : dollars(price)}
+          </p>
         )
       ) : upTo ? (
         <p className="font-display mt-1 text-2xl font-extrabold">
@@ -92,6 +115,15 @@ export function QuoteForm({
           Choose your phone and its condition.
         </p>
       )}
+      {promo && hasBonus && promo.code ? (
+        <p
+          id={promoBonusId}
+          className={`mt-1 text-sm font-semibold ${compact ? "text-brand" : "text-white"}`}
+          data-testid="live-bonus"
+        >
+          Includes {promo.code} bonus: +{formatCents(promo.bonusCents)}
+        </p>
+      ) : null}
       {device ? (
         <p className={`mt-1 text-sm ${compact ? "text-muted" : "text-white/80"}`}>
           {device.label}
@@ -106,6 +138,32 @@ export function QuoteForm({
       {state.error}
     </p>
   ) : null;
+
+  const promoField = (
+    <div>
+      <label htmlFor={`${idPrefix}promoCode`} className="label">
+        Promo code (optional)
+      </label>
+      <input
+        id={`${idPrefix}promoCode`}
+        name="promoCode"
+        type="text"
+        className="field"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        value={promoInput}
+        onChange={(e) => setPromoInput(e.target.value)}
+        aria-invalid={state.promoError ? true : undefined}
+        aria-describedby={promoDescribedBy || undefined}
+      />
+      {state.promoError ? (
+        <p id={promoErrorId} role="alert" className="mt-1 text-sm text-danger">
+          {state.promoError}
+        </p>
+      ) : null}
+    </div>
+  );
 
   const submit = (
     <button type="submit" className={`btn w-full ${compact ? "" : "btn-lg"}`} disabled={pending}>
@@ -165,6 +223,7 @@ export function QuoteForm({
             ))}
           </div>
         </fieldset>
+        {promoField}
         {priceBox}
         {errorText}
         {submit}
@@ -248,6 +307,16 @@ export function QuoteForm({
               })}
             </div>
           </fieldset>
+        </section>
+
+        <section className="card space-y-4" aria-labelledby="step-promo">
+          <h2 id="step-promo" className="flex items-center gap-3 text-lg font-bold">
+            <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-sm text-brand-contrast">
+              3
+            </span>
+            Got an offer?
+          </h2>
+          {promoField}
         </section>
       </div>
 

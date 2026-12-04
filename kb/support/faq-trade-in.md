@@ -5,7 +5,7 @@ audience: customer
 module: quotes
 owner: support-team
 status: current
-updated: 2026-12-01
+updated: 2026-12-03
 related: [domain.trade-in-quotes, domain.grading]
 ---
 
@@ -36,6 +36,14 @@ We recalculate the price for the condition we find. You can accept the new price
 
 Some older or heavily damaged devices are worth less than our $5 minimum payout. We still recycle them responsibly,
 free of charge.
+
+## Can I use a promo code?
+
+Yes. If you have the code **ABCFRIDAY**, type it into the optional **Promo code** box on the quote form. Your price
+goes up by 5% and you see the extra amount before you press **Get my price**. Your quote page and the accept step
+show the code, the bonus and your total. If the code isn't recognised, you see a message next to the box and no quote
+is created, so check the spelling and try again. Quotes that are free recycling get no bonus. If we find a different
+condition when we inspect your device, the 5% bonus still applies to the new price.
 
 ## How do I accept my quote?
 

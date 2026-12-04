@@ -5,7 +5,7 @@ audience: internal
 module: quotes
 owner: pricing-team
 status: current
-updated: 2026-12-01
+updated: 2026-12-03
 related:
   [
     domain.grading,
@@ -29,6 +29,29 @@ related:
 Example: iPhone 14 128GB, base $290, grade B (80%) = $232.00.
 
 Code: `src/domain/pricing.ts` (`calculateQuotePriceCents`). Tests: `src/domain/pricing.test.ts`.
+
+## Promo bonus
+
+A customer can enter a **promo code** on the quote form. Today there is one code, **ABCFRIDAY**.
+
+- The bonus is **5% of the computed price**, applied **after** the grade multiplier and the whole-dollar rounding,
+  **rounded to the nearest cent**. The quote total is the computed price plus the bonus.
+- Example: iPhone 14 128GB grade B $232.00 + $11.60 = **$243.60**. Grade A $290.00 + $14.50 = $304.50. Grade C
+  $159 (159.50 rounded down) + $7.95 = $166.95.
+- The code is case-insensitive and spaces around it are ignored. An empty code means no bonus.
+- A code other than ABCFRIDAY is **rejected**: no quote is created and the form shows "That promo code isn't
+  recognised." next to the field, keeping what was typed.
+- **Recycle-only** quotes (price below $5) get **no bonus**; the quote still says "Free recycling" and records no code.
+- The code and bonus are stored on the quote (`promo_code`, `promo_bonus_cents`), and `price_cents` is the total
+  including the bonus, so acceptance, tracking and payouts use the total.
+- On **regrade** the bonus is recomputed on the regraded price with the same rule (`final_price_cents` includes it).
+  If the regraded price is below $5 there is no bonus.
+- No expiry date and no use limit in this version.
+- The price report (`features.admin-pricing`) shows base-price-derived prices only and does **not** include promo
+  bonuses.
+
+Code: `PROMO_CODES`, `normalizePromoCode`, `applyPromoBonus` in `src/domain/pricing.ts`, shared by the quote form,
+`createQuote` and the regrade in `src/server/trade-ins.ts`, so the live "Your price" equals the server price.
 
 ## Validity
 
@@ -68,4 +91,5 @@ The inspected grade, new price and reason are stored (`final_grade`, `final_pric
 - Emailing a quote to the customer.
 - Extending a quote's validity.
 - Multi-device quotes (basket).
-- Promotional uplifts (e.g. +10% for a model for a limited time).
+- Other promotional uplifts (e.g. +10% for a model for a limited time).
+- Promo code expiry dates, per-customer or total use limits, and any code besides ABCFRIDAY.

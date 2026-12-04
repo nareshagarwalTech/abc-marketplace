@@ -2,7 +2,7 @@ import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
 import { devices, gradeMultipliers, quotes } from "@/db/schema";
-import { GRADES, calculateQuotePriceCents, isQuoteExpired } from "@/domain/pricing";
+import { GRADES, applyPromoBonus, calculateQuotePriceCents, isPromoCode, isQuoteExpired } from "@/domain/pricing";
 import { DomainError } from "@/lib/errors";
 
 /**
@@ -66,7 +66,13 @@ export async function gradeTradeIn(db: Db, id: string, input: z.input<typeof gra
   if (regraded) {
     const [multiplier] = await db.select().from(gradeMultipliers).where(eq(gradeMultipliers.grade, finalGrade));
     const [device] = await db.select().from(devices).where(eq(devices.id, quote.deviceId));
-    finalPriceCents = calculateQuotePriceCents(quote.basePriceCents ?? device.basePriceCents, multiplier.multiplierBps);
+    const regradedPrice = calculateQuotePriceCents(
+      quote.basePriceCents ?? device.basePriceCents,
+      multiplier.multiplierBps,
+    );
+    // The bonus the customer got at quote time follows them to the regraded price (shared rule, kb: trade-in-quotes).
+    const code = quote.promoCode !== null && isPromoCode(quote.promoCode) ? quote.promoCode : null;
+    finalPriceCents = applyPromoBonus(regradedPrice, code).totalCents;
   }
   return step(db, id, "received", {
     status: "graded",
