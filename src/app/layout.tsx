@@ -52,16 +52,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       style={{ ["--font-heading" as string]: "var(--font-body)" }}
     >
       <body className="flex min-h-full flex-col overflow-x-clip">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 print:hidden">
           Skip to content
         </a>
         {/* Customers only; shown by date in the browser so no date is baked in at build time. */}
         <Suspense fallback={null}>
-          <HideOnAdmin>
-            <PromoBanner />
-          </HideOnAdmin>
+          <div className="print:hidden">
+            <HideOnAdmin>
+              <PromoBanner />
+            </HideOnAdmin>
+          </div>
         </Suspense>
-        <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+        <header className="sticky top-0 z-30 print:hidden border-b border-line bg-surface/90 backdrop-blur">
           <nav
             aria-label="Main"
             className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
@@ -83,7 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           {children}
         </main>
-        <footer className="mt-12 bg-brand-deep text-white">
+        <footer className="mt-12 print:hidden bg-brand-deep text-white">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div className="space-y-3">
               <Logo tagline inverse />
@@ -114,9 +116,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         {/* Customers only. Suspense: usePathname() in HideOnAdmin is a request-time value. */}
         <Suspense fallback={null}>
-          <HideOnAdmin>
-            <FeedbackWidget />
-          </HideOnAdmin>
+          <div className="print:hidden">
+            <HideOnAdmin>
+              <FeedbackWidget />
+            </HideOnAdmin>
+          </div>
         </Suspense>
       </body>
     </html>

@@ -25,7 +25,7 @@ On that page they can **accept** the price (email + payout method), which starts
 | Tracking page  | `src/app/track/page.tsx`, `track-form.tsx` (POST, so the email never appears in a URL)                                     |
 | Data           | `quotes` table (`src/db/schema.ts`)                                                                                        |
 | Unit tests     | `src/domain/pricing.test.ts`, `src/server/server.test.ts`                                                                  |
-| E2E tests      | `e2e/quote.spec.ts`, `e2e/journeys.spec.ts`, `e2e/copy-reference.spec.ts`                                                  |
+| E2E tests      | `e2e/quote.spec.ts`, `e2e/journeys.spec.ts`, `e2e/copy-reference.spec.ts`, `e2e/print-invoice.spec.ts`                     |
 
 **Behaviour**
 
@@ -65,6 +65,22 @@ On that page they can **accept** the price (email + payout method), which starts
   and has a visible focus outline: `2px solid var(--brand)` (offset 2px). It changes no price, status or stored data.
   Code: `src/app/quote/[id]/copy-reference.tsx`; e2e: `e2e/copy-reference.spec.ts`. The reference element is the
   existing "Quote reference: …" line, test id `quote-reference`.
+- **Print invoice button.** On an accepted quote only, the green accepted card has a `<button>` named "Print invoice"
+  below "Track your trade-in". Activating it calls `window.print()` (browser print dialog) and changes no price, status
+  or stored data. It has a visible focus outline (`2px solid var(--brand)`, offset 2px) and follows the Track link in Tab
+  order. Quotes that are not accepted, and unknown or malformed ids (not-found page), have no button. No PDF, email,
+  invoice number, tax or address.
+  - **Print styles.** The invoice section (`data-testid="invoice"`) is `hidden` on screen and shown only with the
+    Tailwind `print:` variant. When printing an accepted quote, the header, skip link, promo banner, footer, feedback
+    button and the whole on-screen quote content (including the Print invoice button) are hidden with `print:hidden`
+    (`src/app/layout.tsx`, `src/app/quote/[id]/page.tsx`).
+  - **What is printed.** "Trade-in invoice" with quote reference, device, grade, date accepted and total (`price_cents`).
+    If the quote has a promo code and bonus, it also shows the price before bonus, the promo code and the bonus
+    (iPhone 14 128GB grade B with ABCFRIDAY: $232.00 + $11.60 = $243.60); without a promo code no promo lines appear.
+  - Code: `src/app/quote/[id]/print-invoice-button.tsx`; e2e: `e2e/print-invoice.spec.ts` (uses
+    `page.emulateMedia({ media: "print" })` and stubs `window.print`).
+  - Test ids: `print-invoice` (button), `invoice`, `invoice-reference`, `invoice-device`, `invoice-grade`,
+    `invoice-accepted`, `invoice-base`, `invoice-promo-code`, `invoice-bonus`, `invoice-total`.
 - Test ids: `quote-card`, `quote-price`, `quote-expiry`, `quote-reference`, `copy-quote-reference` (Copy button),
   `copy-status` (role="status" region), `accepted-card`, `tracking`, `live-price`, `live-bonus`
   (form bonus line), `quote-promo`, `quote-promo-code`, `quote-bonus` (quote page), `accept-price`, `accept-promo`
