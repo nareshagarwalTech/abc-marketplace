@@ -21,6 +21,7 @@ import { formatCents, formatDate } from "@/lib/money";
 import { deviceLabel } from "@/server/catalog";
 import { getQuoteWithDevice } from "@/server/quotes";
 import { AcceptForm } from "./accept-form";
+import { CopyReference } from "./copy-reference";
 
 export const metadata: Metadata = { title: "Your quote" };
 
@@ -125,7 +126,7 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
                   />
                 </div>
               ) : null}
-              <p className="font-mono text-xs text-white/70">Quote reference: {quote.id}</p>
+              <CopyReference reference={quote.id} />
             </div>
           </div>
 

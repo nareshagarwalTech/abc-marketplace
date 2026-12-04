@@ -5,7 +5,7 @@ audience: internal
 module: quotes
 owner: pricing-team
 status: current
-updated: 2026-12-03
+updated: 2026-12-04
 related: [domain.trade-in-quotes, domain.grading, features.admin-pricing, support.faq-trade-in]
 ---
 
@@ -25,7 +25,7 @@ On that page they can **accept** the price (email + payout method), which starts
 | Tracking page  | `src/app/track/page.tsx`, `track-form.tsx` (POST, so the email never appears in a URL)                                     |
 | Data           | `quotes` table (`src/db/schema.ts`)                                                                                        |
 | Unit tests     | `src/domain/pricing.test.ts`, `src/server/server.test.ts`                                                                  |
-| E2E tests      | `e2e/quote.spec.ts`, `e2e/journeys.spec.ts`                                                                                |
+| E2E tests      | `e2e/quote.spec.ts`, `e2e/journeys.spec.ts`, `e2e/copy-reference.spec.ts`                                                  |
 
 **Behaviour**
 
@@ -57,7 +57,16 @@ On that page they can **accept** the price (email + payout method), which starts
 - Unknown or malformed quote ids show the not-found page.
 - Accepting needs a valid, unexpired, non-recycle quote that isn't already accepted.
 - Tracking needs both the quote reference and the email used to accept; either alone reveals nothing.
-- Test ids: `quote-card`, `quote-price`, `quote-expiry`, `accepted-card`, `tracking`, `live-price`, `live-bonus`
+- **Copy button.** Directly after the quote reference on the quote page there is a button (role=button) with the
+  accessible name "Copy quote reference". Activating it copies the reference shown on the page to the clipboard and
+  shows the text "Copied" in an element with role="status" for 2 seconds (±0.5 s). The status region is on the page
+  before the click and its text becomes "Copied". If clipboard access is blocked or unsupported, no "Copied" text and
+  no error are shown and the reference stays visible and selectable. The button follows the reference in Tab order
+  and has a visible focus outline: `2px solid var(--brand)` (offset 2px). It changes no price, status or stored data.
+  Code: `src/app/quote/[id]/copy-reference.tsx`; e2e: `e2e/copy-reference.spec.ts`. The reference element is the
+  existing "Quote reference: …" line, test id `quote-reference`.
+- Test ids: `quote-card`, `quote-price`, `quote-expiry`, `quote-reference`, `copy-quote-reference` (Copy button),
+  `copy-status` (role="status" region), `accepted-card`, `tracking`, `live-price`, `live-bonus`
   (form bonus line), `quote-promo`, `quote-promo-code`, `quote-bonus` (quote page), `accept-price`, `accept-promo`
   (accept step). Promo tests: `src/domain/pricing.test.ts`, `src/server/server.test.ts`,
   `src/server/trade-ins.test.ts`, `e2e/quote.spec.ts` (no e2e for recycle-only: no seeded device is below $5).
