@@ -15,6 +15,7 @@ describe("guardrail policy: file edits", () => {
     ".github/workflows/ci.yml",
     ".claude/settings.json",
     ".claude/hooks/policy.mjs",
+    "CLAUDE.md",
     "src/lib/auth.ts",
     "drizzle/meta/_journal.json",
     "kb/README.md",

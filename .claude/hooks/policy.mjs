@@ -6,6 +6,7 @@ import path from "node:path";
 export const PROTECTED_PATHS = [
   /^\.github\//,
   /^\.claude\//,
+  /^CLAUDE\.md$/,
   /^src\/lib\/auth\.ts$/,
   /^drizzle\/(?!\d{4}_[a-z0-9_]+\.sql$)/, // generated migrations may be added; meta and others are protected
   /^kb\/README\.md$/,
