@@ -248,6 +248,16 @@ test.describe("Wholesale lots", () => {
       expect(lines).toHaveLength(total + 1);
     });
 
+    test("BUG GH-48: Clear filters resets a brand picked but not applied", async ({ page }) => {
+      await page.goto("/listings?grade=A");
+      await expect(page.getByTestId("listing-row").first()).toBeVisible();
+      await page.getByLabel("Brand").selectOption("Samsung");
+      await page.getByRole("link", { name: "Clear filters" }).click();
+      await expect(page).toHaveURL(/\/listings$/);
+      await expect(page.getByLabel("Brand").locator("option:checked")).toHaveText("All brands");
+      await expect(page.getByLabel("Grade").locator("option:checked")).toHaveText("All grades");
+    });
+
     test("AC5: an invalid filter value shows no Clear filters link", async ({ page }) => {
       await page.goto("/listings?grade=Z");
       await expect(page.getByTestId("listing-row").first()).toBeVisible();

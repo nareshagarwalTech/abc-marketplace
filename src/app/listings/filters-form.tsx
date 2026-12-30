@@ -40,7 +40,7 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
         <label htmlFor="brand" className="label">
           Brand
         </label>
-        <select id="brand" name="brand" key={`brand-${brand}`} defaultValue={brand} className="field">
+        <select id="brand" name="brand" key={`brand-${brand}-${grade}`} defaultValue={brand} className="field">
           <option value="">All brands</option>
           {brands.map((b) => (
             <option key={b}>{b}</option>
@@ -51,7 +51,7 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
         <label htmlFor="grade" className="label">
           Grade
         </label>
-        <select id="grade" name="grade" key={`grade-${grade}`} defaultValue={grade} className="field">
+        <select id="grade" name="grade" key={`grade-${brand}-${grade}`} defaultValue={grade} className="field">
           <option value="">All grades</option>
           {GRADES.map((g) => (
             <option key={g} value={g}>

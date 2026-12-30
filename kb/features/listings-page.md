@@ -36,7 +36,7 @@ colours, so the winner depends on CSS order and the link can render white text o
 **Clear filters.** A **Clear filters** link sits right after **Apply** (before **Download CSV**) only when a valid brand
 or grade filter is applied. With no filters, or only invalid values such as `?grade=Z` (ignored, see
 `domain.wholesale-listings`), it is not shown. It is a plain `next/link` to `/listings`, so it navigates client-side:
-the dropdowns return to "All brands" / "All grades" (the selects are keyed on the applied value so they reset), the
+the dropdowns return to "All brands" / "All grades" (both selects are keyed on the applied brand and grade together, so any unapplied choice in either one is discarded too), the
 count live region updates in place, and Download CSV has no filter parameters. It is styled with `btn-secondary`
 alone, not together with `btn`, like Download CSV. Test id: `clear-filters`.
 
