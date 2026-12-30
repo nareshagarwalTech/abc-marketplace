@@ -198,4 +198,76 @@ test.describe("Wholesale lots", () => {
     await expect(status).toHaveAttribute("data-same-node", "yes");
     await expectAccessible(page);
   });
+
+  test.describe("Clear filters", () => {
+    test("AC1: no Clear filters link without filters", async ({ page }) => {
+      await page.goto("/listings");
+      await expect(page.getByTestId("listing-row").first()).toBeVisible();
+      await expect(page.getByRole("link", { name: "Clear filters" })).toHaveCount(0);
+    });
+
+    test("AC2: Clear filters link appears right after Apply when a valid filter is on", async ({ page }) => {
+      for (const url of ["/listings?brand=Apple", "/listings?grade=A"]) {
+        await page.goto(url);
+        const form = page.getByRole("form", { name: "Filter lots" });
+        await expect(form.getByRole("link", { name: "Clear filters" })).toBeVisible();
+        const order = await form.locator("button, a").evaluateAll((els) => els.map((el) => el.textContent?.trim()));
+        expect(order.slice(0, 3)).toEqual(["Apply", "Clear filters", "Download CSV"]);
+      }
+    });
+
+    test("AC3/AC4/AC7: clearing returns all open lots, resets dropdowns, announces the count and the CSV is unfiltered", async ({
+      page,
+    }) => {
+      await page.goto("/listings");
+      const rows = page.getByTestId("listing-row");
+      await expect(rows.first()).toBeVisible();
+      const total = await rows.count();
+      const status = page.locator("main").getByRole("status");
+      await status.evaluate((node) => node.setAttribute("data-same-node", "yes"));
+
+      await page.getByLabel("Brand").selectOption("Samsung");
+      await page.getByLabel("Grade").selectOption("B");
+      await page.getByRole("button", { name: "Apply" }).click();
+      await expect(page.getByTestId("lot-count")).toHaveText("1 open lot");
+
+      await page.getByRole("link", { name: "Clear filters" }).click();
+      await expect(page).toHaveURL(/\/listings$/);
+      await expect(page.getByLabel("Brand")).toHaveValue("");
+      await expect(page.getByLabel("Grade")).toHaveValue("");
+      await expect(page.getByLabel("Brand").locator("option:checked")).toHaveText("All brands");
+      await expect(page.getByLabel("Grade").locator("option:checked")).toHaveText("All grades");
+      await expect(rows).toHaveCount(total);
+      await expect(page.getByTestId("lot-count")).toHaveText(`${total} open lots`);
+      await expect(status).toHaveText(`${total} open lots`);
+      await expect(status).toHaveAttribute("data-same-node", "yes");
+      await expect(page.getByRole("link", { name: "Clear filters" })).toHaveCount(0);
+
+      await expect(page.getByRole("link", { name: "Download CSV" })).toHaveAttribute("href", "/api/listings/csv");
+      const { lines } = await downloadCsv(page);
+      expect(lines).toHaveLength(total + 1);
+    });
+
+    test("AC5: an invalid filter value shows no Clear filters link", async ({ page }) => {
+      await page.goto("/listings?grade=Z");
+      await expect(page.getByTestId("listing-row").first()).toBeVisible();
+      await expect(page.getByRole("link", { name: "Clear filters" })).toHaveCount(0);
+    });
+
+    test("AC6: Clear filters is next in tab order after Apply, is a link and the page is accessible", async ({
+      page,
+    }) => {
+      await page.goto("/listings?brand=Apple");
+      await expect(page.getByTestId("listing-row").first()).toBeVisible();
+      await expectAccessible(page);
+      await page.getByRole("button", { name: "Apply" }).focus();
+      await page.keyboard.press("Tab");
+      const link = page.getByRole("link", { name: "Clear filters" });
+      await expect(link).toBeFocused();
+      await expect(link).toHaveAttribute("data-testid", "clear-filters");
+      expect(await link.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+      await expect(link).toHaveClass(/btn-secondary/);
+      await expect(link).not.toHaveClass(/(^|\s)btn(\s|$)/);
+    });
+  });
 });
