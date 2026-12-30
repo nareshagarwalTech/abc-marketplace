@@ -5,7 +5,7 @@ audience: customer
 module: wholesale
 owner: sales-team
 status: current
-updated: 2026-12-01
+updated: 2026-12-30
 related: [domain.wholesale-listings]
 ---
 
@@ -18,7 +18,8 @@ Businesses that buy graded devices in bulk, such as repair shops and resellers.
 ## How do I see what's available?
 
 Open **Wholesale** to see every open lot with its grade, quantity and unit price. Each grade is shown with a short description, for example "C – Heavy wear". You can filter by brand and grade. A line above the list tells you how many open lots match your filters, so you can
-see at a glance whether it's worth scrolling or changing the filters.
+see at a glance whether it's worth scrolling or changing the filters. To see all lots again, select **Clear filters**,
+which appears next to **Apply** whenever a brand or grade filter is on.
 
 ## What does the "New" label mean?
 

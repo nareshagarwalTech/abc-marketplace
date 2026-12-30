@@ -1,6 +1,7 @@
 "use client";
 
 import { Filter } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent, ReactNode } from "react";
 import { GRADES } from "@/domain/pricing";
@@ -39,7 +40,7 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
         <label htmlFor="brand" className="label">
           Brand
         </label>
-        <select id="brand" name="brand" defaultValue={brand} className="field">
+        <select id="brand" name="brand" key={`brand-${brand}-${grade}`} defaultValue={brand} className="field">
           <option value="">All brands</option>
           {brands.map((b) => (
             <option key={b}>{b}</option>
@@ -50,7 +51,7 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
         <label htmlFor="grade" className="label">
           Grade
         </label>
-        <select id="grade" name="grade" defaultValue={grade} className="field">
+        <select id="grade" name="grade" key={`grade-${brand}-${grade}`} defaultValue={grade} className="field">
           <option value="">All grades</option>
           {GRADES.map((g) => (
             <option key={g} value={g}>
@@ -63,6 +64,11 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
         <Filter size={15} aria-hidden="true" />
         Apply
       </button>
+      {(brand !== "" || grade !== "") && (
+        <Link href="/listings" className="btn-secondary" data-testid="clear-filters">
+          Clear filters
+        </Link>
+      )}
       {children}
     </form>
   );
