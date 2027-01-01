@@ -77,11 +77,11 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
             data-testid="quote-card"
           >
             <div className="flex flex-wrap items-center gap-4 p-6 sm:p-8">
-              <span className="flex size-16 items-center justify-center rounded-xl bg-background/10" aria-hidden="true">
+              <span className="flex size-16 items-center justify-center rounded-xl bg-primary-hover" aria-hidden="true">
                 {recycleOnly ? <Recycle size={30} /> : <Smartphone size={30} />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-background/75">
+                <p className="text-sm text-primary-foreground">
                   {deviceLabel(device)} · Grade {quote.grade} ({GRADE_LABELS[quote.grade]})
                 </p>
                 {recycleOnly ? (
@@ -96,7 +96,7 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
               </div>
             </div>
             {hasBonus ? (
-              <dl className="space-y-1 bg-background/10 px-6 py-4 text-sm sm:px-8" data-testid="quote-promo">
+              <dl className="space-y-1 bg-primary-hover px-6 py-4 text-sm sm:px-8" data-testid="quote-promo">
                 <div className="flex justify-between gap-4">
                   <dt>Promo code</dt>
                   <dd className="font-semibold" data-testid="quote-promo-code">
@@ -122,7 +122,7 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
                   : `Valid until ${formatDate(quote.expiresAt)} (${daysLeft} days left).`}
               </p>
               {!expired ? (
-                <div className="h-1.5 overflow-hidden rounded-full bg-background/15" aria-hidden="true">
+                <div className="h-1.5 overflow-hidden rounded-full bg-primary-foreground/20" aria-hidden="true">
                   <div
                     className="h-full rounded-full bg-highlight"
                     style={{ width: `${Math.round((daysLeft / QUOTE_VALIDITY_DAYS) * 100)}%` }}

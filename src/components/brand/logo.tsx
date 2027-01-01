@@ -37,13 +37,13 @@ export function Logo({ tagline = false, inverse = false }: { tagline?: boolean; 
       <LogoMark size={34} />
       <span className="leading-none">
         <span
-          className={`font-sans block text-lg font-extrabold tracking-tight ${inverse ? "text-background" : "text-foreground"}`}
+          className={`font-sans block text-lg font-extrabold tracking-tight ${inverse ? "text-primary-foreground" : "text-foreground"}`}
         >
           ABC <span className={inverse ? "text-primary-foreground" : "text-primary"}>Co</span>
         </span>
         {tagline ? (
           <span
-            className={`mt-1 block text-[11px] font-medium ${inverse ? "text-background/70" : "text-muted-foreground"}`}
+            className={`mt-1 block text-[11px] font-medium ${inverse ? "text-primary-foreground" : "text-muted-foreground"}`}
           >
             Phone trade-in, made simple
           </span>

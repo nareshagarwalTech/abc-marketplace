@@ -79,17 +79,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div className="space-y-3">
               <Logo tagline inverse />
-              <p className="max-w-xs text-sm text-background/75">
+              <p className="max-w-xs text-sm text-primary-foreground">
                 We buy used phones at a fair, instant price and give them a second life, or recycle them responsibly.
               </p>
             </div>
             {FOOTER.map((col) => (
               <div key={col.title} className="space-y-2">
-                <h2 className="text-sm font-semibold text-background">{col.title}</h2>
+                <h2 className="text-sm font-semibold text-primary-foreground">{col.title}</h2>
                 <ul className="space-y-1.5 text-sm">
                   {col.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="text-background/75 hover:text-background hover:underline">
+                      <Link href={l.href} className="text-primary-foreground hover:underline">
                         {l.label}
                       </Link>
                     </li>
@@ -99,7 +99,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             ))}
           </div>
           <div className="border-t border-background/10">
-            <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-background/60">
+            <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-primary-foreground">
               ABC Co is a fictional company for a product demo. All data is synthetic.
             </p>
           </div>

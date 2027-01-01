@@ -114,7 +114,7 @@ export default function HomePage() {
               Turn your old phone{" "}
               <span className="underline decoration-highlight decoration-4 underline-offset-8">into cash</span>
             </h1>
-            <p className="max-w-xl text-lg text-background/80">
+            <p className="max-w-xl text-lg text-primary-foreground">
               Tell us your model and its condition and get an instant price. Ship it free, and get paid within 2
               business days.
             </p>
@@ -125,7 +125,7 @@ export default function HomePage() {
                 "Fair re-check if the condition differs",
                 "Track every step online",
               ].map((t) => (
-                <li key={t} className="flex items-center gap-2 text-background/90">
+                <li key={t} className="flex items-center gap-2 text-primary-foreground">
                   <BadgeCheck size={18} className="shrink-0" aria-hidden="true" />
                   {t}
                 </li>

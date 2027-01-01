@@ -30,15 +30,15 @@ a CSV file (`open-lots.csv`) with the **Download CSV** link next to **Apply**.
 **Download CSV.** It is a plain link (not a button) whose address carries the filters currently applied, so the file
 matches the table on screen. It uses the same search as the table, and invalid filter values are ignored. The
 response is sent as an attachment and is not cached. Columns and escaping rules are in `domain.wholesale-listings`.
-It is styled with `btn-secondary` alone, like the other secondary buttons. Do not add `btn` to it: both classes set
-colours, so the winner depends on CSS order and the link can render white text on a white background.
+It is styled with `sui-btn sui-btn-outline`, like the other secondary buttons (see `kb/standards/interface.md`), so its
+text and background always match theirs and can never be white on white.
 
 **Clear filters.** A **Clear filters** link sits right after **Apply** (before **Download CSV**) only when a valid brand
 or grade filter is applied. With no filters, or only invalid values such as `?grade=Z` (ignored, see
 `domain.wholesale-listings`), it is not shown. It is a plain `next/link` to `/listings`, so it navigates client-side:
 the dropdowns return to "All brands" / "All grades" (both selects are keyed on the applied brand and grade together, so any unapplied choice in either one is discarded too), the
-count live region updates in place, and Download CSV has no filter parameters. It is styled with `btn-secondary`
-alone, not together with `btn`, like Download CSV. Test id: `clear-filters`.
+count live region updates in place, and Download CSV has no filter parameters. It is styled with
+`sui-btn sui-btn-outline`, like Download CSV. Test id: `clear-filters`.
 
 Test ids: `listing-row`, `new-badge`, `lot-count` (the count line), `clear-filters`. The table has a visually hidden caption for screen readers.
 

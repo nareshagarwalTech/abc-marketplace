@@ -93,7 +93,9 @@ export function QuoteForm({
       aria-live="polite"
       data-testid="live-price"
     >
-      <p className={`text-xs font-semibold tracking-wide uppercase ${compact ? "text-primary" : "text-background/70"}`}>
+      <p
+        className={`text-xs font-semibold tracking-wide uppercase ${compact ? "text-primary" : "text-primary-foreground"}`}
+      >
         Your price
       </p>
       {price !== null ? (
@@ -111,21 +113,21 @@ export function QuoteForm({
           Up to <span className="tabular-nums">{dollars(upTo)}</span>
         </p>
       ) : (
-        <p className={`mt-1 text-sm ${compact ? "text-muted-foreground" : "text-background/80"}`}>
+        <p className={`mt-1 text-sm ${compact ? "text-muted-foreground" : "text-primary-foreground"}`}>
           Choose your phone and its condition.
         </p>
       )}
       {promo && hasBonus && promo.code ? (
         <p
           id={promoBonusId}
-          className={`mt-1 text-sm font-semibold ${compact ? "text-primary" : "text-background"}`}
+          className={`mt-1 text-sm font-semibold ${compact ? "text-primary" : "text-primary-foreground"}`}
           data-testid="live-bonus"
         >
           Includes {promo.code} bonus: +{formatCents(promo.bonusCents)}
         </p>
       ) : null}
       {device ? (
-        <p className={`mt-1 text-sm ${compact ? "text-muted-foreground" : "text-background/80"}`}>
+        <p className={`mt-1 text-sm ${compact ? "text-muted-foreground" : "text-primary-foreground"}`}>
           {device.label}
           {grade ? ` · ${GRADE_LABELS[grade]}` : ""}
         </p>
