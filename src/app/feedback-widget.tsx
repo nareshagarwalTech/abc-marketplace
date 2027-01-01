@@ -30,7 +30,11 @@ export function FeedbackWidget() {
             <h2 id={`${panelId}-title`} className="text-base font-semibold">
               Send feedback
             </h2>
-            <button type="button" className="text-sm text-muted hover:underline" onClick={() => setOpen(false)}>
+            <button
+              type="button"
+              className="text-sm text-muted-foreground hover:underline"
+              onClick={() => setOpen(false)}
+            >
               Close
             </button>
           </div>
@@ -40,7 +44,7 @@ export function FeedbackWidget() {
       ) : null}
       <button
         type="button"
-        className="btn shadow-lg"
+        className="sui-btn sui-btn-primary shadow-lg"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
@@ -60,7 +64,7 @@ function FeedbackForm({ page, onAgain }: { page: string; onAgain: () => void }) 
         <p role="status" className="text-sm">
           Thank you. Your feedback goes straight to our product team, who read every message.
         </p>
-        <button type="button" className="btn-secondary" onClick={onAgain}>
+        <button type="button" className="sui-btn sui-btn-outline" onClick={onAgain}>
           Send more feedback
         </button>
       </div>
@@ -74,7 +78,10 @@ function FeedbackForm({ page, onAgain }: { page: string; onAgain: () => void }) 
         <legend className="label">What is it?</legend>
         <div className="flex flex-wrap gap-2">
           {KINDS.map((k) => (
-            <label key={k.value} className="flex items-center gap-1.5 rounded-md border border-line px-2 py-1 text-sm">
+            <label
+              key={k.value}
+              className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-sm"
+            >
               <input type="radio" name="kind" value={k.value} defaultChecked={k.value === "idea"} />
               {k.label}
             </label>
@@ -101,13 +108,13 @@ function FeedbackForm({ page, onAgain }: { page: string; onAgain: () => void }) 
         </label>
         <input id="feedback-email" name="email" type="email" autoComplete="email" className="field" />
       </div>
-      <p className="text-xs text-muted">Please don&apos;t include card numbers or passwords.</p>
+      <p className="text-xs text-muted-foreground">Please don&apos;t include card numbers or passwords.</p>
       {state.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       ) : null}
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="sui-btn sui-btn-primary" disabled={pending}>
         {pending ? "Sending…" : "Send feedback"}
       </button>
     </form>

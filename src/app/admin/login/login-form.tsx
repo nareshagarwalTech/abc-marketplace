@@ -34,11 +34,11 @@ export function LoginForm() {
         />
       </div>
       {state.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       ) : null}
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="sui-btn sui-btn-primary" disabled={pending}>
         Sign in
       </button>
     </form>

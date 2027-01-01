@@ -22,7 +22,7 @@ export default function PricingAdminPage() {
         title="Trade-in pricing"
         description="Pricing Ops sets the base price per device and the multiplier per grade."
         actions={
-          <Link href="/admin/pricing/report" className="btn-secondary">
+          <Link href="/admin/pricing/report" className="sui-btn sui-btn-outline">
             <ChartColumn size={15} aria-hidden="true" />
             Price report
           </Link>
@@ -31,7 +31,7 @@ export default function PricingAdminPage() {
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/pricing" />
       </Suspense>
-      <Suspense fallback={<p className="text-muted">Loading pricing…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading pricing…</p>}>
         <PricingTables />
       </Suspense>
     </div>
@@ -53,12 +53,12 @@ async function PricingTables() {
     <>
       <section className="space-y-3">
         <SectionHeading icon={Percent}>Grade multipliers</SectionHeading>
-        <p className="text-sm text-muted">Percentage of the base price paid for each grade.</p>
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <p className="text-sm text-muted-foreground">Percentage of the base price paid for each grade.</p>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Grade multipliers and when each was last changed</caption>
-            <thead className="table-head text-muted">
-              <tr className="border-b border-line">
+            <thead className="table-head text-muted-foreground">
+              <tr className="border-b border-border">
                 <th scope="col" className="px-4 py-2 font-medium">
                   Grade
                 </th>
@@ -70,7 +70,7 @@ async function PricingTables() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {GRADES.map((g) => {
                 const Icon = GRADE_ICON[g];
                 return (
@@ -94,13 +94,15 @@ async function PricingTables() {
               })}
             </tbody>
           </table>
-          <p className="border-t border-line px-4 py-2 text-xs text-muted">Times are shown in US Central time.</p>
+          <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+            Times are shown in US Central time.
+          </p>
         </div>
       </section>
 
       <section className="space-y-3">
         <SectionHeading icon={Smartphone}>Base prices (grade A)</SectionHeading>
-        <div className="divide-y divide-line rounded-xl border border-line bg-surface">
+        <div className="divide-y divide-border rounded-xl border border-border bg-card">
           {devices.map((d) => (
             <BasePriceForm
               key={d.id}

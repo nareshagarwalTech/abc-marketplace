@@ -24,9 +24,11 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted">How ABC Co is doing: trade-ins coming in, money going out, stock to sell.</p>
+        <p className="text-sm text-muted-foreground">
+          How ABC Co is doing: trade-ins coming in, money going out, stock to sell.
+        </p>
       </div>
-      <Suspense fallback={<p className="text-muted">Loading numbers…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading numbers…</p>}>
         <Metrics />
       </Suspense>
     </div>
@@ -80,7 +82,7 @@ async function Metrics() {
         </section>
         <section className="card space-y-3" aria-labelledby="pipeline">
           <h2 id="pipeline" className="flex items-center gap-2 font-medium">
-            <Hourglass size={16} className="text-brand" aria-hidden="true" />
+            <Hourglass size={16} className="text-primary" aria-hidden="true" />
             Trade-ins in progress
           </h2>
           <dl className="space-y-2 text-sm">
@@ -88,7 +90,7 @@ async function Metrics() {
             <Row label="Received, waiting for grading" value={m.pipeline.received} />
             <Row label="Graded, waiting for payout" value={m.pipeline.graded} />
           </dl>
-          <p className="text-xs text-muted">Regraded on inspection (30 days): {pct(m.regradeRate30)}</p>
+          <p className="text-xs text-muted-foreground">Regraded on inspection (30 days): {pct(m.regradeRate30)}</p>
         </section>
       </div>
 
@@ -101,14 +103,14 @@ async function Metrics() {
             {m.topDevices.map((d) => (
               <li key={d.label} className="flex justify-between">
                 <span>{d.label}</span>
-                <span className="tabular-nums text-muted">{d.count}</span>
+                <span className="tabular-nums text-muted-foreground">{d.count}</span>
               </li>
             ))}
           </ol>
         </section>
         <section className="card space-y-3" aria-labelledby="attention">
           <h2 id="attention" className="flex items-center gap-2 font-medium">
-            <AlertTriangle size={16} className="text-danger" aria-hidden="true" />
+            <AlertTriangle size={16} className="text-destructive" aria-hidden="true" />
             Needs attention
           </h2>
           <dl className="space-y-2 text-sm">
@@ -142,10 +144,12 @@ function Tile({
         <Icon size={20} />
       </span>
       <div className="min-w-0 space-y-1">
-        <p className="text-sm text-muted">{label}</p>
+        <p className="text-sm text-muted-foreground">{label}</p>
         <p className="text-2xl font-semibold tabular-nums">{value}</p>
-        <p className="flex items-center gap-1 text-xs text-muted">
-          {Trend ? <Trend size={13} className={trendUp ? "text-brand" : "text-danger"} aria-hidden="true" /> : null}
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          {Trend ? (
+            <Trend size={13} className={trendUp ? "text-primary" : "text-destructive"} aria-hidden="true" />
+          ) : null}
           {note}
         </p>
       </div>
@@ -160,7 +164,7 @@ function Row({ label, value, alert = false }: { label: string; value: number; al
       <dt>{label}</dt>
       <dd
         className={`font-medium tabular-nums ${
-          alert && value > 0 ? "min-w-7 rounded-full bg-danger/10 px-2 py-0.5 text-center text-danger" : ""
+          alert && value > 0 ? "min-w-7 rounded-full bg-destructive/10 px-2 py-0.5 text-center text-destructive" : ""
         }`}
       >
         {value}
@@ -181,7 +185,7 @@ function QuotesChart({ data }: { data: DashboardMetrics["dailyQuotes"] }) {
         {data.map((d, i) => {
           const bh = Math.max(1, (d.count / max) * (h - 4));
           return (
-            <rect key={d.day} x={i * bar + 1} y={h - bh} width={bar - 2} height={bh} rx={2} className="fill-brand" />
+            <rect key={d.day} x={i * bar + 1} y={h - bh} width={bar - 2} height={bh} rx={2} className="fill-primary" />
           );
         })}
       </svg>

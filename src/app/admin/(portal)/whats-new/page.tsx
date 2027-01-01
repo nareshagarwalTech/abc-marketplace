@@ -18,7 +18,7 @@ export default function WhatsNewPage() {
         title="What's new"
         description="Changes ABC Co staff asked for, built by Claude and approved and merged by our team."
       />
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
         <Shipped />
       </Suspense>
     </div>
@@ -29,8 +29,8 @@ async function Shipped() {
   await connection();
   await requireAdmin();
   const { items, error } = await getShipped();
-  if (error) return <p className="card text-sm text-muted">{error} Try again later.</p>;
-  if (!items.length) return <p className="card text-sm text-muted">Nothing shipped yet.</p>;
+  if (error) return <p className="card text-sm text-muted-foreground">{error} Try again later.</p>;
+  if (!items.length) return <p className="card text-sm text-muted-foreground">Nothing shipped yet.</p>;
   return (
     <ol className="space-y-3">
       {items.map((i) => (
@@ -39,7 +39,7 @@ async function Shipped() {
             <Rocket size={18} />
           </span>
           <div className="min-w-0 flex-1 space-y-1.5">
-            <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span className="font-mono">{i.key}</span>
               {i.mergedAt ? (
                 <span className="inline-flex items-center gap-1">
@@ -50,7 +50,7 @@ async function Shipped() {
               {i.risk ? <RiskPill risk={i.risk} /> : null}
             </p>
             <h2 className="font-medium">{i.title}</h2>
-            <p className="flex items-start gap-1.5 text-sm text-muted">
+            <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
               <UserRound size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
               <span>
                 Asked by {i.requestedBy}
@@ -59,7 +59,7 @@ async function Shipped() {
               </span>
             </p>
             {i.pullRequest ? (
-              <a href={i.pullRequest} className="inline-flex items-center gap-1.5 text-sm text-brand underline">
+              <a href={i.pullRequest} className="inline-flex items-center gap-1.5 text-sm text-primary underline">
                 <GitPullRequest size={14} aria-hidden="true" />
                 Pull request
                 <ExternalLink size={12} aria-hidden="true" />
@@ -68,7 +68,7 @@ async function Shipped() {
           </div>
         </li>
       ))}
-      <li className="text-xs text-muted">
+      <li className="text-xs text-muted-foreground">
         Source: the Citizen Development console (
         <a className="underline" href={getEnv().CONSOLE_URL}>
           open

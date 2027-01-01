@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Enquire about a lot" };
 
 export default function EnquirePage({ params }: PageProps<"/listings/[id]/enquire">) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
       <Enquire params={params} />
     </Suspense>
   );
@@ -42,17 +42,17 @@ async function Enquire({ params }: Pick<PageProps<"/listings/[id]/enquire">, "pa
       />
       <section aria-label="The lot" className="card flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-sm">
         <span className="inline-flex items-center gap-2 font-medium">
-          <Package size={16} className="text-brand" aria-hidden="true" />
+          <Package size={16} className="text-primary" aria-hidden="true" />
           {deviceLabel(device)}
         </span>
         <GradeBadge grade={listing.grade}>Grade {listing.grade}</GradeBadge>
-        <span className="text-muted">
+        <span className="text-muted-foreground">
           {listing.quantity} units at <strong className="text-foreground">{formatCents(listing.unitPriceCents)}</strong>{" "}
           each
         </span>
       </section>
       <EnquiryForm listingId={listing.id} max={listing.quantity} />
-      <Link href="/listings" className="btn-secondary">
+      <Link href="/listings" className="sui-btn sui-btn-outline">
         <ArrowLeft size={15} aria-hidden="true" />
         Back to lots
       </Link>

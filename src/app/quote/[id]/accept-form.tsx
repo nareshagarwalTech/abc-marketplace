@@ -29,7 +29,7 @@ export function AcceptForm({
         <h2 id="accept-heading" className="text-lg font-bold">
           Accept this price
         </h2>
-        <p className="text-sm text-muted">It takes a few seconds. You can track your trade-in afterwards.</p>
+        <p className="text-sm text-muted-foreground">It takes a few seconds. You can track your trade-in afterwards.</p>
       </div>
       <p className="text-sm" data-testid="accept-price">
         You&apos;re accepting <strong className="tabular-nums">{formatCents(priceCents)}</strong>
@@ -47,7 +47,9 @@ export function AcceptForm({
           Email
         </label>
         <input id="email" name="email" type="email" autoComplete="email" className="field" required />
-        <p className="mt-1 text-xs text-muted">We use it to send updates and to let you track your trade-in.</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          We use it to send updates and to let you track your trade-in.
+        </p>
       </div>
       <fieldset>
         <legend className="label">How would you like to be paid?</legend>
@@ -55,30 +57,30 @@ export function AcceptForm({
           {PAYOUTS.map(({ value, label, note, icon: Icon }) => (
             <label
               key={value}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3 text-sm transition-colors hover:border-brand/50 has-[:checked]:border-brand has-[:checked]:bg-mint"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3 text-sm transition-colors hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
             >
               <input
                 type="radio"
                 name="payoutMethod"
                 value={value}
                 defaultChecked={value === "bank_transfer"}
-                className="accent-[var(--brand)]"
+                className="accent-[var(--primary)]"
               />
-              <Icon size={18} className="shrink-0 text-brand" aria-hidden="true" />
+              <Icon size={18} className="shrink-0 text-primary" aria-hidden="true" />
               <span>
                 <span className="block font-semibold">{label}</span>
-                <span className="block text-xs text-muted">{note}</span>
+                <span className="block text-xs text-muted-foreground">{note}</span>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
       {state.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       ) : null}
-      <button type="submit" className="btn btn-lg w-full" disabled={pending}>
+      <button type="submit" className="sui-btn sui-btn-primary sui-btn-lg w-full" disabled={pending}>
         {pending ? "Accepting…" : "Accept and send my device"}
         {pending ? null : <ArrowRight size={18} aria-hidden="true" />}
       </button>

@@ -25,7 +25,7 @@ function StepIcon({ action, status }: { action: string; status?: string }) {
 
 function Err({ state }: { state: RowActionState }) {
   return state.error ? (
-    <p role="alert" className="text-xs text-danger">
+    <p role="alert" className="text-xs text-destructive">
       {state.error}
     </p>
   ) : null;
@@ -56,7 +56,7 @@ export function StepButton({
       {Object.entries(values).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button type="submit" className="btn-secondary text-xs whitespace-nowrap" disabled={pending}>
+      <button type="submit" className="sui-btn sui-btn-outline text-xs whitespace-nowrap" disabled={pending}>
         <StepIcon action={action} status={values.status} />
         {pending ? "Saving…" : label}
       </button>
@@ -89,7 +89,7 @@ export function GradeForm({ id, quotedGrade, device }: { id: string; quotedGrade
         </label>
         <input id={`reason-${id}`} name="reason" placeholder="Reason if regraded" className="field py-1 text-xs" />
       </div>
-      <button type="submit" className="btn-secondary text-xs" disabled={pending}>
+      <button type="submit" className="sui-btn sui-btn-outline text-xs" disabled={pending}>
         <Save size={13} aria-hidden="true" />
         {pending ? "Saving…" : "Save grade"}
       </button>

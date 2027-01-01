@@ -41,7 +41,7 @@ const NEXT_STEPS: Array<{ icon: LucideIcon; title: string; body: string }> = [
 
 export default function QuoteDetailPage({ params }: PageProps<"/quote/[id]">) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading your quote…</p>}>
+    <Suspense fallback={<p className="text-muted-foreground">Loading your quote…</p>}>
       <QuoteDetail params={params} />
     </Suspense>
   );
@@ -63,7 +63,7 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className={`badge ${accepted ? "bg-mint text-brand" : "bg-sun text-sun-ink"}`}>
+        <p className={`badge ${accepted ? "bg-primary-soft text-primary" : "bg-highlight text-highlight-foreground"}`}>
           {accepted ? <CircleCheckBig size={14} aria-hidden="true" /> : <Clock size={14} aria-hidden="true" />}
           {accepted ? "Accepted" : expired ? "Expired" : `Locked for ${daysLeft} more days`}
         </p>
@@ -72,28 +72,31 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
         <div className="space-y-6">
-          <div className="overflow-hidden rounded-3xl bg-brand-deep text-white shadow-lg" data-testid="quote-card">
+          <div
+            className="overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-lg"
+            data-testid="quote-card"
+          >
             <div className="flex flex-wrap items-center gap-4 p-6 sm:p-8">
-              <span className="flex size-16 items-center justify-center rounded-2xl bg-white/10" aria-hidden="true">
+              <span className="flex size-16 items-center justify-center rounded-xl bg-background/10" aria-hidden="true">
                 {recycleOnly ? <Recycle size={30} /> : <Smartphone size={30} />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-white/75">
+                <p className="text-sm text-background/75">
                   {deviceLabel(device)} · Grade {quote.grade} ({GRADE_LABELS[quote.grade]})
                 </p>
                 {recycleOnly ? (
-                  <p className="font-display text-3xl font-extrabold" data-testid="quote-price">
+                  <p className="font-sans text-3xl font-extrabold" data-testid="quote-price">
                     Free recycling
                   </p>
                 ) : (
-                  <p className="font-display text-5xl font-extrabold tabular-nums" data-testid="quote-price">
+                  <p className="font-sans text-5xl font-extrabold tabular-nums" data-testid="quote-price">
                     {formatCents(quote.priceCents)}
                   </p>
                 )}
               </div>
             </div>
             {hasBonus ? (
-              <dl className="space-y-1 bg-white/10 px-6 py-4 text-sm sm:px-8" data-testid="quote-promo">
+              <dl className="space-y-1 bg-background/10 px-6 py-4 text-sm sm:px-8" data-testid="quote-promo">
                 <div className="flex justify-between gap-4">
                   <dt>Promo code</dt>
                   <dd className="font-semibold" data-testid="quote-promo-code">
@@ -112,16 +115,16 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
                 </div>
               </dl>
             ) : null}
-            <div className="space-y-2 bg-black/15 px-6 py-4 sm:px-8">
+            <div className="space-y-2 bg-foreground/15 px-6 py-4 sm:px-8">
               <p className="text-sm" data-testid="quote-expiry">
                 {expired
                   ? `This quote expired on ${formatDate(quote.expiresAt)}.`
                   : `Valid until ${formatDate(quote.expiresAt)} (${daysLeft} days left).`}
               </p>
               {!expired ? (
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+                <div className="h-1.5 overflow-hidden rounded-full bg-background/15" aria-hidden="true">
                   <div
-                    className="h-full rounded-full bg-[var(--sun)]"
+                    className="h-full rounded-full bg-highlight"
                     style={{ width: `${Math.round((daysLeft / QUOTE_VALIDITY_DAYS) * 100)}%` }}
                   />
                 </div>
@@ -131,7 +134,7 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
           </div>
 
           {recycleOnly ? (
-            <p className="card text-sm text-muted">
+            <p className="card text-sm text-muted-foreground">
               This device is below our minimum payout, but we will recycle it responsibly for free.
             </p>
           ) : null}
@@ -147,10 +150,10 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
                     <span className="icon-tile size-9" aria-hidden="true">
                       <Icon size={18} />
                     </span>
-                    <span className="text-xs font-semibold text-muted">Step {i + 1}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">Step {i + 1}</span>
                   </span>
                   <h3 className="font-bold">{title}</h3>
-                  <p className="text-sm text-muted">{body}</p>
+                  <p className="text-sm text-muted-foreground">{body}</p>
                 </li>
               ))}
             </ol>
@@ -167,19 +170,19 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
             />
           ) : null}
           {accepted ? (
-            <div className="card space-y-3 border-brand/40 bg-mint" data-testid="accepted-card">
+            <div className="card space-y-3 border-primary/40 bg-primary-soft" data-testid="accepted-card">
               <h2 className="flex items-center gap-2 font-bold">
-                <CircleCheckBig size={20} className="text-brand" aria-hidden="true" />
+                <CircleCheckBig size={20} className="text-primary" aria-hidden="true" />
                 You accepted this quote
               </h2>
               <p className="text-sm">
                 Send your device within the quote window. We&apos;ll grade it and pay you by{" "}
                 {quote.payoutMethod === "cheque" ? "cheque" : "bank transfer"}.
               </p>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 Keep your quote reference: you&apos;ll need it with your email to track your trade-in.
               </p>
-              <Link href="/track" className="btn w-full">
+              <Link href="/track" className="sui-btn sui-btn-primary w-full">
                 Track your trade-in <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -187,10 +190,10 @@ async function QuoteDetail({ params }: Pick<PageProps<"/quote/[id]">, "params">)
           {expired && !accepted ? (
             <div className="card space-y-2 text-sm">
               <h2 className="font-bold">This quote has expired</h2>
-              <p className="text-muted">Prices change over time. Get a fresh quote in under a minute.</p>
+              <p className="text-muted-foreground">Prices change over time. Get a fresh quote in under a minute.</p>
             </div>
           ) : null}
-          <Link href="/quote" className="btn-secondary w-full">
+          <Link href="/quote" className="sui-btn sui-btn-outline w-full">
             <RotateCcw size={15} aria-hidden="true" /> Quote another device
           </Link>
         </div>

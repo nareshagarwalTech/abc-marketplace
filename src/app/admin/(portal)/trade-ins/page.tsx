@@ -18,12 +18,14 @@ export default function TradeInsPage() {
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Trade-ins</h1>
-        <p className="text-sm text-muted">Operations: book devices in, grade them, release payment. Oldest first.</p>
+        <p className="text-sm text-muted-foreground">
+          Operations: book devices in, grade them, release payment. Oldest first.
+        </p>
       </div>
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/trade-ins" />
       </Suspense>
-      <Suspense fallback={<p className="text-muted">Loading trade-ins…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading trade-ins…</p>}>
         <Queues />
       </Suspense>
     </div>
@@ -90,12 +92,12 @@ function Column({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="space-y-2 rounded-xl border border-line bg-background/60 p-2">
+    <section aria-label={title} className="space-y-2 rounded-xl border border-border bg-background/60 p-2">
       <h2 className="flex items-center gap-2 px-1 font-medium">
         <span className="icon-tile size-7" aria-hidden="true">
           <Icon size={15} />
         </span>
-        {title} <span className="text-sm text-muted">({count})</span>
+        {title} <span className="text-sm text-muted-foreground">({count})</span>
       </h2>
       <ul className="max-h-[70vh] space-y-2 overflow-y-auto pr-1">{children}</ul>
     </section>
@@ -109,7 +111,7 @@ function Card({ id, device, meta, children }: { id: string; device: string; meta
         <Link href={`/admin/quotes/${id}`} className="font-medium hover:underline">
           {device}
         </Link>
-        <p className="text-xs text-muted">{meta}</p>
+        <p className="text-xs text-muted-foreground">{meta}</p>
       </div>
       {children}
     </li>

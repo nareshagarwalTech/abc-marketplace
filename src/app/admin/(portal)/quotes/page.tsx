@@ -25,7 +25,7 @@ export default function QuotesPage({ searchParams }: PageProps<"/admin/quotes">)
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/quotes" />
       </Suspense>
-      <Suspense fallback={<p className="text-muted">Loading quotes…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading quotes…</p>}>
         <Results searchParams={searchParams} />
       </Suspense>
     </div>
@@ -63,16 +63,16 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searc
             ))}
           </select>
         </div>
-        <button type="submit" className="btn">
+        <button type="submit" className="sui-btn sui-btn-primary">
           <Search size={15} aria-hidden="true" />
           Search
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <table className="table-zebra w-full text-left text-sm">
           <caption className="sr-only">Quotes, newest first (up to 50)</caption>
-          <thead className="table-head border-b border-line text-muted">
+          <thead className="table-head border-b border-border text-muted-foreground">
             <tr>
               {["Reference", "Device", "Grade", "Price", "Status", "Customer", "Created"].map((h) => (
                 <th key={h} scope="col" className="px-3 py-2 font-medium">
@@ -83,9 +83,9 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searc
           </thead>
           <tbody>
             {rows.map(({ quote, device }) => (
-              <tr key={quote.id} className="border-b border-line last:border-0" data-testid="quote-row">
+              <tr key={quote.id} className="border-b border-border last:border-0" data-testid="quote-row">
                 <td className="px-3 py-2 font-mono text-xs">
-                  <Link href={`/admin/quotes/${quote.id}`} className="text-brand underline">
+                  <Link href={`/admin/quotes/${quote.id}`} className="text-primary underline">
                     {quote.id.slice(0, 8)}
                   </Link>
                 </td>
@@ -100,14 +100,14 @@ async function Results({ searchParams }: Pick<PageProps<"/admin/quotes">, "searc
                   />
                 </td>
                 <td className="px-3 py-2">{quote.customerEmail ?? "-"}</td>
-                <td className="px-3 py-2 text-muted">{formatDate(quote.createdAt)}</td>
+                <td className="px-3 py-2 text-muted-foreground">{formatDate(quote.createdAt)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {rows.length === 0 ? (
-        <p className="flex items-center gap-2 text-muted">
+        <p className="flex items-center gap-2 text-muted-foreground">
           <SearchX size={16} aria-hidden="true" />
           No quotes match.
         </p>

@@ -8,7 +8,9 @@ export default function TrackPage() {
     <div className="max-w-xl space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Track my trade-in</h1>
-        <p className="text-sm text-muted">Enter your quote reference and the email you used when you accepted.</p>
+        <p className="text-sm text-muted-foreground">
+          Enter your quote reference and the email you used when you accepted.
+        </p>
       </div>
       <TrackForm />
     </div>

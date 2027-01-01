@@ -48,7 +48,7 @@ export function PageHeader({
         </span>
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold">{title}</h1>
-          {description ? <div className="text-sm text-muted">{description}</div> : null}
+          {description ? <div className="text-sm text-muted-foreground">{description}</div> : null}
         </div>
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

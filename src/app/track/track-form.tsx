@@ -38,11 +38,11 @@ export function TrackForm() {
           <input id="email" name="email" type="email" autoComplete="email" className="field" required />
         </div>
         {state.error ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-sm text-destructive">
             {state.error}
           </p>
         ) : null}
-        <button type="submit" className="btn" disabled={pending}>
+        <button type="submit" className="sui-btn sui-btn-primary" disabled={pending}>
           <Search size={16} aria-hidden="true" />
           {pending ? "Looking…" : "Track"}
         </button>
@@ -66,23 +66,23 @@ export function TrackForm() {
                 <li key={s.label} className="relative flex flex-col items-center gap-1.5 px-1">
                   {i > 0 ? (
                     <span
-                      className={`absolute right-1/2 top-5 h-0.5 w-full -translate-y-1/2 ${done ? "bg-brand" : "bg-line"}`}
+                      className={`absolute right-1/2 top-5 h-0.5 w-full -translate-y-1/2 ${done ? "bg-primary" : "bg-border"}`}
                       aria-hidden="true"
                     />
                   ) : null}
                   <span
                     className={`relative z-10 inline-flex size-10 items-center justify-center rounded-full border-2 ${
                       done
-                        ? "border-brand bg-brand text-brand-contrast"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : current
-                          ? "step-current border-brand bg-surface text-brand"
-                          : "border-line bg-surface text-muted"
+                          ? "step-current border-primary bg-card text-primary"
+                          : "border-border bg-card text-muted-foreground"
                     }`}
                     aria-hidden="true"
                   >
                     {done ? <Check size={18} /> : <Icon size={18} />}
                   </span>
-                  <span className={`block font-medium ${done || current ? "" : "text-muted"}`}>
+                  <span className={`block font-medium ${done || current ? "" : "text-muted-foreground"}`}>
                     {done ? (
                       <span className="sr-only">Done: </span>
                     ) : current ? (
@@ -90,7 +90,7 @@ export function TrackForm() {
                     ) : null}
                     {s.label}
                   </span>
-                  <span className="block text-muted">{s.at ?? (current ? "In progress" : "Not yet")}</span>
+                  <span className="block text-muted-foreground">{s.at ?? (current ? "In progress" : "Not yet")}</span>
                 </li>
               );
             })}

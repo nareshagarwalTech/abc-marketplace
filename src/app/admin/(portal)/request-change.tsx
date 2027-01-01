@@ -17,7 +17,7 @@ export function RequestChangeLink({ consoleUrl, staffId }: { consoleUrl: string;
   url.searchParams.set("screen", screen?.href ?? "/admin");
   url.searchParams.set("label", screen?.label ?? "Staff portal");
   return (
-    <a href={url.toString()} className="btn" data-testid="request-change">
+    <a href={url.toString()} className="sui-btn sui-btn-primary" data-testid="request-change">
       Request a change
     </a>
   );

@@ -31,19 +31,19 @@ export function CopyReference({ reference }: { reference: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <p className="font-mono text-xs text-white/70" data-testid="quote-reference">
+      <p className="font-mono text-xs text-background/70" data-testid="quote-reference">
         Quote reference: {reference}
       </p>
       <button
         type="button"
         onClick={copy}
         data-testid="copy-quote-reference"
-        className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--brand)]"
+        className="inline-flex items-center gap-1 rounded-full bg-background/10 px-3 py-1 text-xs font-semibold text-background hover:bg-muted/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--primary)]"
       >
         <Copy size={12} aria-hidden="true" /> Copy
         <span className="sr-only"> quote reference</span>
       </button>
-      <span role="status" className="text-xs text-white" data-testid="copy-status">
+      <span role="status" className="text-xs text-background" data-testid="copy-status">
         {copied ? "Copied" : ""}
       </span>
     </div>

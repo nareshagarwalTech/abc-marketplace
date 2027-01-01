@@ -89,43 +89,43 @@ export function QuoteForm({
 
   const priceBox = (
     <div
-      className={`rounded-2xl p-5 ${compact ? "bg-mint" : "bg-brand-deep text-white"}`}
+      className={`rounded-xl p-5 ${compact ? "bg-primary-soft" : "bg-primary text-primary-foreground"}`}
       aria-live="polite"
       data-testid="live-price"
     >
-      <p className={`text-xs font-semibold tracking-wide uppercase ${compact ? "text-brand" : "text-white/70"}`}>
+      <p className={`text-xs font-semibold tracking-wide uppercase ${compact ? "text-primary" : "text-background/70"}`}>
         Your price
       </p>
       {price !== null ? (
         price === 0 ? (
-          <p className="font-display mt-1 flex items-center gap-2 text-2xl font-extrabold">
+          <p className="font-sans mt-1 flex items-center gap-2 text-2xl font-extrabold">
             <Recycle size={22} aria-hidden="true" /> Free recycling
           </p>
         ) : (
-          <p className="font-display mt-1 text-4xl font-extrabold tabular-nums">
+          <p className="font-sans mt-1 text-4xl font-extrabold tabular-nums">
             {hasBonus ? formatCents(price) : dollars(price)}
           </p>
         )
       ) : upTo ? (
-        <p className="font-display mt-1 text-2xl font-extrabold">
+        <p className="font-sans mt-1 text-2xl font-extrabold">
           Up to <span className="tabular-nums">{dollars(upTo)}</span>
         </p>
       ) : (
-        <p className={`mt-1 text-sm ${compact ? "text-muted" : "text-white/80"}`}>
+        <p className={`mt-1 text-sm ${compact ? "text-muted-foreground" : "text-background/80"}`}>
           Choose your phone and its condition.
         </p>
       )}
       {promo && hasBonus && promo.code ? (
         <p
           id={promoBonusId}
-          className={`mt-1 text-sm font-semibold ${compact ? "text-brand" : "text-white"}`}
+          className={`mt-1 text-sm font-semibold ${compact ? "text-primary" : "text-background"}`}
           data-testid="live-bonus"
         >
           Includes {promo.code} bonus: +{formatCents(promo.bonusCents)}
         </p>
       ) : null}
       {device ? (
-        <p className={`mt-1 text-sm ${compact ? "text-muted" : "text-white/80"}`}>
+        <p className={`mt-1 text-sm ${compact ? "text-muted-foreground" : "text-background/80"}`}>
           {device.label}
           {grade ? ` · ${GRADE_LABELS[grade]}` : ""}
         </p>
@@ -134,7 +134,7 @@ export function QuoteForm({
   );
 
   const errorText = state.error ? (
-    <p role="alert" className="text-sm text-danger">
+    <p role="alert" className="text-sm text-destructive">
       {state.error}
     </p>
   ) : null;
@@ -158,7 +158,7 @@ export function QuoteForm({
         aria-describedby={promoDescribedBy || undefined}
       />
       {state.promoError ? (
-        <p id={promoErrorId} role="alert" className="mt-1 text-sm text-danger">
+        <p id={promoErrorId} role="alert" className="mt-1 text-sm text-destructive">
           {state.promoError}
         </p>
       ) : null}
@@ -166,7 +166,11 @@ export function QuoteForm({
   );
 
   const submit = (
-    <button type="submit" className={`btn w-full ${compact ? "" : "btn-lg"}`} disabled={pending}>
+    <button
+      type="submit"
+      className={`sui-btn sui-btn-primary w-full ${compact ? "" : "sui-btn-lg"}`}
+      disabled={pending}
+    >
       <Calculator size={18} aria-hidden="true" />
       {pending ? "Locking in your price…" : "Get my price"}
       {pending ? null : <ArrowRight size={18} aria-hidden="true" />}
@@ -208,14 +212,14 @@ export function QuoteForm({
             {GRADES.map((g) => (
               <label
                 key={g}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm transition-colors hover:border-brand/50 has-[:checked]:border-brand has-[:checked]:bg-mint"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
                 title={GRADE_DEFINITIONS[g]}
               >
                 <input
                   type="radio"
                   name="grade"
                   value={g}
-                  className="accent-[var(--brand)]"
+                  className="accent-[var(--primary)]"
                   onChange={() => setGrade(g)}
                 />
                 {GRADE_LABELS[g]}
@@ -236,7 +240,7 @@ export function QuoteForm({
       <div className="space-y-6">
         <section className="card space-y-4" aria-labelledby="step-phone">
           <h2 id="step-phone" className="flex items-center gap-3 text-lg font-bold">
-            <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-sm text-brand-contrast">
+            <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">
               1
             </span>
             Your phone
@@ -250,8 +254,8 @@ export function QuoteForm({
                 onClick={() => chooseBrand(b)}
                 className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   brand === b
-                    ? "border-brand bg-brand text-brand-contrast"
-                    : "border-line bg-surface hover:border-brand/50"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card hover:border-primary/50"
                 }`}
               >
                 {b || "All brands"}
@@ -263,7 +267,7 @@ export function QuoteForm({
 
         <section className="card space-y-4" aria-labelledby="step-condition">
           <h2 id="step-condition" className="flex items-center gap-3 text-lg font-bold">
-            <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-sm text-brand-contrast">
+            <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">
               2
             </span>
             Its condition
@@ -277,13 +281,13 @@ export function QuoteForm({
                 return (
                   <label
                     key={g}
-                    className="flex cursor-pointer gap-3 rounded-xl border border-line p-4 text-sm transition-colors hover:border-brand/50 has-[:checked]:border-brand has-[:checked]:bg-mint has-[:checked]:ring-2 has-[:checked]:ring-brand/20"
+                    className="flex cursor-pointer gap-3 rounded-xl border border-border p-4 text-sm transition-colors hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:ring-2 has-[:checked]:ring-primary/20"
                   >
                     <input
                       type="radio"
                       name="grade"
                       value={g}
-                      className="mt-1 accent-[var(--brand)]"
+                      className="mt-1 accent-[var(--primary)]"
                       onChange={() => setGrade(g)}
                     />
                     <span className={`grade-chip grade-${g} size-9 rounded-lg`} aria-hidden="true">
@@ -295,12 +299,12 @@ export function QuoteForm({
                           <strong>Grade {g}</strong> — {GRADE_LABELS[g]}
                         </span>
                         {gradePrice !== null ? (
-                          <span className="font-semibold tabular-nums text-brand" aria-hidden="true">
+                          <span className="font-semibold tabular-nums text-primary" aria-hidden="true">
                             {gradePrice === 0 ? "Recycle" : dollars(gradePrice)}
                           </span>
                         ) : null}
                       </span>
-                      <span className="block text-muted">{GRADE_DEFINITIONS[g]}</span>
+                      <span className="block text-muted-foreground">{GRADE_DEFINITIONS[g]}</span>
                     </span>
                   </label>
                 );
@@ -311,7 +315,7 @@ export function QuoteForm({
 
         <section className="card space-y-4" aria-labelledby="step-promo">
           <h2 id="step-promo" className="flex items-center gap-3 text-lg font-bold">
-            <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-sm text-brand-contrast">
+            <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">
               3
             </span>
             Got an offer?
@@ -341,7 +345,7 @@ export function QuoteForm({
 function PromiseItem({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
     <li className="flex items-start gap-2.5">
-      <Icon size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+      <Icon size={17} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
       <span>{text}</span>
     </li>
   );

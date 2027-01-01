@@ -60,12 +60,12 @@ export function FiltersForm({ brands, brand, grade, children }: Props) {
           ))}
         </select>
       </div>
-      <button type="submit" className="btn">
+      <button type="submit" className="sui-btn sui-btn-primary">
         <Filter size={15} aria-hidden="true" />
         Apply
       </button>
       {(brand !== "" || grade !== "") && (
-        <Link href="/listings" className="btn-secondary" data-testid="clear-filters">
+        <Link href="/listings" className="sui-btn sui-btn-outline" data-testid="clear-filters">
           Clear filters
         </Link>
       )}

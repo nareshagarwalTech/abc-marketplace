@@ -24,7 +24,7 @@ export default function LotsAdminPage() {
       <Suspense fallback={null}>
         <ShippedHere screen="/admin/lots" />
       </Suspense>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
         <Content />
       </Suspense>
     </div>
@@ -46,10 +46,10 @@ async function Content() {
         <SectionHeading id="enquiries" icon={Inbox}>
           Buyer enquiries
         </SectionHeading>
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="table-zebra w-full text-left text-sm">
             <caption className="sr-only">Buyer enquiries, newest first</caption>
-            <thead className="table-head border-b border-line text-muted">
+            <thead className="table-head border-b border-border text-muted-foreground">
               <tr>
                 {["Company", "Lot", "Units", "Message", "Received", "Status", ""].map((h, i) => (
                   <th key={i} scope="col" className={th}>
@@ -60,10 +60,10 @@ async function Content() {
             </thead>
             <tbody>
               {enquiries.map(({ enquiry, listing, device }) => (
-                <tr key={enquiry.id} className="border-b border-line last:border-0" data-testid="enquiry-row">
+                <tr key={enquiry.id} className="border-b border-border last:border-0" data-testid="enquiry-row">
                   <td className={td}>
                     {enquiry.company}
-                    <span className="block text-xs text-muted">{enquiry.email}</span>
+                    <span className="block text-xs text-muted-foreground">{enquiry.email}</span>
                   </td>
                   <td className={td}>
                     <span className="inline-flex items-center gap-2">
@@ -72,8 +72,8 @@ async function Content() {
                     </span>
                   </td>
                   <td className={`${td} tabular-nums`}>{enquiry.quantity}</td>
-                  <td className={`${td} text-muted`}>{enquiry.message ?? "-"}</td>
-                  <td className={`${td} text-muted`}>{formatDate(enquiry.createdAt)}</td>
+                  <td className={`${td} text-muted-foreground`}>{enquiry.message ?? "-"}</td>
+                  <td className={`${td} text-muted-foreground`}>{formatDate(enquiry.createdAt)}</td>
                   <td className={td}>
                     <EnquiryStatus status={enquiry.status} />
                   </td>
@@ -100,10 +100,10 @@ async function Content() {
         <SectionHeading id="lots" icon={Package}>
           All lots
         </SectionHeading>
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="table-zebra w-full text-left text-sm">
             <caption className="sr-only">All wholesale lots, newest first</caption>
-            <thead className="table-head border-b border-line text-muted">
+            <thead className="table-head border-b border-border text-muted-foreground">
               <tr>
                 {["Device", "Grade", "Units", "Unit price", "Listed", "Status", ""].map((h, i) => (
                   <th key={i} scope="col" className={th}>
@@ -114,14 +114,14 @@ async function Content() {
             </thead>
             <tbody>
               {lots.map(({ listing, device }) => (
-                <tr key={listing.id} className="border-b border-line last:border-0" data-testid="lot-row">
+                <tr key={listing.id} className="border-b border-border last:border-0" data-testid="lot-row">
                   <td className={td}>{deviceLabel(device)}</td>
                   <td className={td}>
                     <GradeBadge grade={listing.grade}>{listing.grade}</GradeBadge>
                   </td>
                   <td className={`${td} tabular-nums`}>{listing.quantity}</td>
                   <td className={`${td} tabular-nums`}>{formatCents(listing.unitPriceCents)}</td>
-                  <td className={`${td} text-muted`}>{formatDate(listing.createdAt)}</td>
+                  <td className={`${td} text-muted-foreground`}>{formatDate(listing.createdAt)}</td>
                   <td className={td}>
                     <LotStatus status={listing.status} />
                   </td>

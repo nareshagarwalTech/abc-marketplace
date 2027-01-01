@@ -24,11 +24,11 @@ async function StaffBar() {
   await connection();
   const staff = await requireStaff();
   return (
-    <div className="space-y-3 border-b border-line pb-3">
+    <div className="space-y-3 border-b border-border pb-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-3 text-sm">
           <span
-            className="inline-flex size-9 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-contrast"
+            className="inline-flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
             aria-hidden="true"
           >
             {staff.name
@@ -39,7 +39,7 @@ async function StaffBar() {
           </span>
           <span>
             <span className="block font-semibold">Staff portal</span>
-            <span className="text-muted">
+            <span className="text-muted-foreground">
               {staff.name}, {DEPARTMENTS[staff.department]}
             </span>
           </span>
@@ -47,7 +47,7 @@ async function StaffBar() {
         <div className="flex items-center gap-2">
           <RequestChangeLink consoleUrl={getEnv().CONSOLE_URL} staffId={staff.id} />
           <form action={logoutAction}>
-            <button type="submit" className="btn-secondary">
+            <button type="submit" className="sui-btn sui-btn-outline">
               <LogOut size={15} aria-hidden="true" />
               Sign out
             </button>

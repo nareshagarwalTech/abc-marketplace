@@ -5,27 +5,27 @@
 export function LogoMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" className={className} aria-hidden="true" focusable="false">
-      <rect width="40" height="40" rx="11" className="fill-brand" />
+      <rect width="40" height="40" rx="11" className="fill-primary" />
       {/* renew arrow: an open circle with an arrowhead */}
       <path
         d="M30.5 15.5A11.5 11.5 0 1 0 31 24"
         fill="none"
-        className="stroke-brand-contrast"
+        className="stroke-primary-foreground"
         strokeWidth="2.6"
         strokeLinecap="round"
       />
       <path
         d="M31.8 10.8l-.9 5.6-5.4-1.6"
         fill="none"
-        className="stroke-brand-contrast"
+        className="stroke-primary-foreground"
         strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {/* phone */}
-      <rect x="15.2" y="11.5" width="9.6" height="17" rx="2.2" className="fill-brand-contrast" />
-      <rect x="16.8" y="13.6" width="6.4" height="11.4" rx="0.8" className="fill-brand" />
-      <circle cx="20" cy="26.6" r="0.9" className="fill-brand" />
+      <rect x="15.2" y="11.5" width="9.6" height="17" rx="2.2" className="fill-primary-foreground" />
+      <rect x="16.8" y="13.6" width="6.4" height="11.4" rx="0.8" className="fill-primary" />
+      <circle cx="20" cy="26.6" r="0.9" className="fill-primary" />
     </svg>
   );
 }
@@ -37,12 +37,14 @@ export function Logo({ tagline = false, inverse = false }: { tagline?: boolean; 
       <LogoMark size={34} />
       <span className="leading-none">
         <span
-          className={`font-display block text-lg font-extrabold tracking-tight ${inverse ? "text-white" : "text-foreground"}`}
+          className={`font-sans block text-lg font-extrabold tracking-tight ${inverse ? "text-background" : "text-foreground"}`}
         >
-          ABC <span className={inverse ? "text-sun" : "text-brand"}>Co</span>
+          ABC <span className={inverse ? "text-primary-foreground" : "text-primary"}>Co</span>
         </span>
         {tagline ? (
-          <span className={`mt-1 block text-[11px] font-medium ${inverse ? "text-white/70" : "text-muted"}`}>
+          <span
+            className={`mt-1 block text-[11px] font-medium ${inverse ? "text-background/70" : "text-muted-foreground"}`}
+          >
             Phone trade-in, made simple
           </span>
         ) : null}

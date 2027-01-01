@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Quote" };
 
 export default function QuoteAdminPage({ params }: PageProps<"/admin/quotes/[id]">) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
       <Detail params={params} />
     </Suspense>
   );
@@ -56,12 +56,12 @@ async function Detail({ params }: Pick<PageProps<"/admin/quotes/[id]">, "params"
       <dl className="card grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
         {fields.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="text-muted">{k}</dt>
+            <dt className="text-muted-foreground">{k}</dt>
             <dd className="break-all">{v}</dd>
           </div>
         ))}
       </dl>
-      <Link href="/admin/quotes" className="btn-secondary">
+      <Link href="/admin/quotes" className="sui-btn sui-btn-outline">
         <ArrowLeft size={15} aria-hidden="true" />
         Back to quotes
       </Link>

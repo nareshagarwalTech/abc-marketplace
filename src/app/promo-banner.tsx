@@ -39,14 +39,14 @@ export function PromoBanner() {
   }
 
   return (
-    <div data-testid="promo-banner" className="bg-brand-deep text-white">
+    <div data-testid="promo-banner" className="bg-primary text-primary-foreground">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 text-sm">
         <p>{PROMO_BANNER_MESSAGE}</p>
         <button
           type="button"
           onClick={dismiss}
           aria-label="Dismiss Black Friday banner"
-          className="shrink-0 rounded-full border border-white/60 px-3 py-1 text-xs font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="shrink-0 rounded-full border border-background/60 px-3 py-1 text-xs font-semibold hover:bg-muted/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
         >
           Dismiss
         </button>
