@@ -38,8 +38,8 @@ export function PortalNav() {
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${
                   active
-                    ? "bg-brand text-brand-contrast shadow-sm"
-                    : "text-muted hover:bg-surface hover:text-foreground"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-card hover:text-foreground"
                 }`}
               >
                 <Icon size={15} aria-hidden="true" />

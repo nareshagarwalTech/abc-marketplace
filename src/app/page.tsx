@@ -100,20 +100,21 @@ export default function HomePage() {
   return (
     <div className="-mt-8 space-y-16">
       {/* Hero: full-bleed deep green band */}
-      <section className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-brand-deep text-white">
+      <section className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-primary text-primary-foreground">
         <div
-          className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full bg-brand/40 blur-3xl"
+          className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full bg-primary/40 blur-3xl"
           aria-hidden="true"
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-[1.1fr_440px] lg:py-16">
           <div className="space-y-6">
-            <p className="badge bg-sun text-sun-ink">
+            <p className="badge bg-highlight text-highlight-foreground">
               <Clock size={14} aria-hidden="true" /> Price locked for {QUOTE_VALIDITY_DAYS} days
             </p>
             <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
-              Turn your old phone <span className="text-[var(--sun)]">into cash</span>
+              Turn your old phone{" "}
+              <span className="underline decoration-highlight decoration-4 underline-offset-8">into cash</span>
             </h1>
-            <p className="max-w-xl text-lg text-white/80">
+            <p className="max-w-xl text-lg text-primary-foreground">
               Tell us your model and its condition and get an instant price. Ship it free, and get paid within 2
               business days.
             </p>
@@ -124,17 +125,17 @@ export default function HomePage() {
                 "Fair re-check if the condition differs",
                 "Track every step online",
               ].map((t) => (
-                <li key={t} className="flex items-center gap-2 text-white/90">
-                  <BadgeCheck size={18} className="shrink-0 text-[var(--sun)]" aria-hidden="true" />
+                <li key={t} className="flex items-center gap-2 text-primary-foreground">
+                  <BadgeCheck size={18} className="shrink-0" aria-hidden="true" />
                   {t}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-3xl bg-surface p-6 text-foreground shadow-2xl">
+          <div className="rounded-xl bg-card p-6 text-foreground shadow-lg">
             <h2 className="mb-1 text-xl font-bold">What&apos;s my phone worth?</h2>
-            <p className="mb-4 text-sm text-muted">Two quick choices. No sign-up.</p>
-            <Suspense fallback={<p className="text-sm text-muted">Loading phones…</p>}>
+            <p className="mb-4 text-sm text-muted-foreground">Two quick choices. No sign-up.</p>
+            <Suspense fallback={<p className="text-sm text-muted-foreground">Loading phones…</p>}>
               <HeroQuote />
             </Suspense>
           </div>
@@ -149,7 +150,7 @@ export default function HomePage() {
             </span>
             <div>
               <h2 className="text-base font-bold">{title}</h2>
-              <p className="text-sm text-muted">{body}</p>
+              <p className="text-sm text-muted-foreground">{body}</p>
             </div>
           </div>
         ))}
@@ -165,7 +166,7 @@ export default function HomePage() {
           {STEPS.map(({ icon: Icon, title, body }, i) => (
             <li key={title} className="card relative space-y-3">
               <span
-                className="absolute right-5 top-4 font-display text-4xl font-extrabold text-brand/15"
+                className="absolute right-5 top-4 font-sans text-4xl font-extrabold text-primary/15"
                 aria-hidden="true"
               >
                 {i + 1}
@@ -174,7 +175,7 @@ export default function HomePage() {
                 <Icon size={20} />
               </span>
               <h3 className="font-bold">{title}</h3>
-              <p className="text-sm text-muted">{body}</p>
+              <p className="text-sm text-muted-foreground">{body}</p>
             </li>
           ))}
         </ol>
@@ -195,7 +196,7 @@ export default function HomePage() {
                   <Icon size={20} />
                 </span>
                 <h3 className="font-bold">{GRADE_LABELS[g]}</h3>
-                <p className="text-sm text-muted">{GRADE_DEFINITIONS[g]}.</p>
+                <p className="text-sm text-muted-foreground">{GRADE_DEFINITIONS[g]}.</p>
               </div>
             );
           })}
@@ -204,12 +205,12 @@ export default function HomePage() {
 
       <section
         id="payouts"
-        className="scroll-mt-24 grid items-center gap-6 rounded-3xl bg-mint p-8 lg:grid-cols-[1fr_1fr]"
+        className="scroll-mt-24 grid items-center gap-6 rounded-xl bg-primary-soft p-8 lg:grid-cols-[1fr_1fr]"
       >
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wide text-brand uppercase">Getting paid</p>
+          <p className="text-xs font-semibold tracking-wide text-primary uppercase">Getting paid</p>
           <h2 className="text-2xl font-extrabold">Your money, your way</h2>
-          <p className="text-muted">
+          <p className="text-muted-foreground">
             Choose when you accept your quote. Payment is sent within 2 business days of inspection.
           </p>
         </div>
@@ -218,13 +219,13 @@ export default function HomePage() {
             { icon: Landmark, title: "Bank transfer", body: "Straight to your account." },
             { icon: Mail, title: "Cheque", body: "Posted to you." },
           ].map(({ icon: Icon, title, body }) => (
-            <div key={title} className="flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-sm">
+            <div key={title} className="flex items-center gap-3 rounded-xl bg-card p-4 shadow-sm">
               <span className="icon-tile" aria-hidden="true">
                 <Icon size={20} />
               </span>
               <div>
                 <h3 className="font-bold">{title}</h3>
-                <p className="text-sm text-muted">{body}</p>
+                <p className="text-sm text-muted-foreground">{body}</p>
               </div>
             </div>
           ))}
@@ -233,45 +234,42 @@ export default function HomePage() {
 
       <section id="faq" className="scroll-mt-24 grid gap-6 lg:grid-cols-[1fr_1.6fr]">
         <SectionHead eyebrow="Questions" title="Good to know" body="The answers customers ask for most." />
-        <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        <div className="divide-y divide-border rounded-xl border border-border bg-card">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group px-5 py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
                 {q}
                 <ChevronDown
                   size={18}
-                  className="shrink-0 text-muted transition-transform group-open:rotate-180"
+                  className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 />
               </summary>
-              <p className="mt-2 text-sm text-muted">{a}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center gap-6 rounded-3xl border border-line bg-surface p-8">
-        <span className="icon-tile size-14 rounded-2xl" aria-hidden="true">
+      <section className="flex flex-wrap items-center gap-6 rounded-xl border border-border bg-card p-8">
+        <span className="icon-tile size-14 rounded-xl" aria-hidden="true">
           <Boxes size={26} />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
           <h2 className="text-xl font-extrabold">Buying in bulk?</h2>
-          <p className="text-muted">Wholesale buyers can browse graded lots and enquire online.</p>
+          <p className="text-muted-foreground">Wholesale buyers can browse graded lots and enquire online.</p>
         </div>
-        <Link href="/listings" className="btn-secondary">
+        <Link href="/listings" className="sui-btn sui-btn-outline">
           Browse wholesale lots <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-brand p-8 text-brand-contrast">
+      <section className="flex flex-wrap items-center justify-between gap-6 rounded-xl bg-primary p-8 text-primary-foreground">
         <div className="space-y-1">
           <h2 className="text-2xl font-extrabold">Ready to see what your phone is worth?</h2>
           <p className="opacity-85">It takes less than a minute, and the price is yours for 14 days.</p>
         </div>
-        <Link
-          href="/quote"
-          className="inline-flex items-center gap-2 rounded-full bg-sun px-6 py-3 font-semibold text-sun-ink shadow-sm hover:brightness-105"
-        >
+        <Link href="/quote" className="sui-btn sui-btn-highlight sui-btn-lg">
           <ShieldCheck size={18} aria-hidden="true" /> Get my price
         </Link>
       </section>
@@ -282,9 +280,9 @@ export default function HomePage() {
 function SectionHead({ eyebrow, title, body }: { eyebrow: string; title: string; body?: string }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold tracking-wide text-brand uppercase">{eyebrow}</p>
+      <p className="text-xs font-semibold tracking-wide text-primary uppercase">{eyebrow}</p>
       <h2 className="text-2xl font-extrabold sm:text-3xl">{title}</h2>
-      {body ? <p className="max-w-xl text-muted">{body}</p> : null}
+      {body ? <p className="max-w-xl text-muted-foreground">{body}</p> : null}
     </div>
   );
 }
@@ -325,14 +323,14 @@ async function PopularPhones() {
     <section className="space-y-6" aria-labelledby="popular">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wide text-brand uppercase">Top prices today</p>
+          <p className="text-xs font-semibold tracking-wide text-primary uppercase">Top prices today</p>
           <h2 id="popular" className="text-2xl font-extrabold sm:text-3xl">
             Popular phones we buy
           </h2>
         </div>
         <Link
           href="/quote"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           See every phone <ArrowRight size={15} aria-hidden="true" />
         </Link>
@@ -343,27 +341,28 @@ async function PopularPhones() {
             <Link
               href={`/quote?device=${d.id}`}
               aria-label={`Get a price for ${deviceLabel(d)}, up to ${dollars(upTo)}`}
-              className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg"
+              className="group flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
             >
-              <span className="flex h-20 items-center justify-center rounded-xl bg-mint text-brand" aria-hidden="true">
+              <span
+                className="flex h-20 items-center justify-center rounded-xl bg-primary-soft text-primary"
+                aria-hidden="true"
+              >
                 <Smartphone size={40} strokeWidth={1.5} />
               </span>
               <span className="space-y-0.5">
-                <span className="block text-xs font-semibold text-muted">{d.brand}</span>
+                <span className="block text-xs font-semibold text-muted-foreground">{d.brand}</span>
                 <span className="block font-bold">
                   {d.model} {d.storageGb}GB
                 </span>
               </span>
               <span className="mt-auto flex items-center justify-between">
-                <span className="text-sm text-muted">
+                <span className="text-sm text-muted-foreground">
                   Up to{" "}
-                  <span className="font-display text-lg font-extrabold text-foreground tabular-nums">
-                    {dollars(upTo)}
-                  </span>
+                  <span className="font-sans text-lg font-extrabold text-foreground tabular-nums">{dollars(upTo)}</span>
                 </span>
                 <ArrowRight
                   size={18}
-                  className="text-brand transition-transform group-hover:translate-x-0.5"
+                  className="text-primary transition-transform group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </span>

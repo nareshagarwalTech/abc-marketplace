@@ -62,7 +62,7 @@ On that page they can **accept** the price (email + payout method), which starts
   shows the text "Copied" in an element with role="status" for 2 seconds (±0.5 s). The status region is on the page
   before the click and its text becomes "Copied". If clipboard access is blocked or unsupported, no "Copied" text and
   no error are shown and the reference stays visible and selectable. The button follows the reference in Tab order
-  and has a visible focus outline: `2px solid var(--brand)` (offset 2px). It changes no price, status or stored data.
+  and has a visible focus outline: `2px solid var(--primary)` (offset 2px). It changes no price, status or stored data.
   Code: `src/app/quote/[id]/copy-reference.tsx`; e2e: `e2e/copy-reference.spec.ts`. The reference element is the
   existing "Quote reference: …" line, test id `quote-reference`.
 - Test ids: `quote-card`, `quote-price`, `quote-expiry`, `quote-reference`, `copy-quote-reference` (Copy button),

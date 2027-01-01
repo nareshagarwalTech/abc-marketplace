@@ -15,13 +15,13 @@ related: [features.promo-banner, features.quote-page, domain.grading, domain.pay
 popular phones with their best price, how it works, a condition guide, payout options, common questions, and links
 to wholesale.
 
-| Item           | Location                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| Page           | `src/app/page.tsx`                                                                         |
-| Hero form      | `QuoteForm` with `compact` (`src/app/quote/quote-form.tsx`): same action as the quote page |
-| Logo           | `src/components/brand/logo.tsx` (`LogoMark`, `Logo`), favicon `src/app/icon.svg`           |
-| Header, footer | `src/app/layout.tsx`, `src/app/site-nav.tsx`                                               |
-| Theme          | `src/app/globals.css` (`--brand`, `--brand-deep`, `--mint`, `--sun`)                       |
+| Item           | Location                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| Page           | `src/app/page.tsx`                                                                             |
+| Hero form      | `QuoteForm` with `compact` (`src/app/quote/quote-form.tsx`): same action as the quote page     |
+| Logo           | `src/components/brand/logo.tsx` (`LogoMark`, `Logo`), favicon `src/app/icon.svg`               |
+| Header, footer | `src/app/layout.tsx`, `src/app/site-nav.tsx`                                                   |
+| Theme          | Standard UI: `src/standard-ui/` (tokens, theme, components), imported by `src/app/globals.css` |
 
 **Rules**
 
@@ -33,8 +33,9 @@ to wholesale.
   payment within 2 business days of inspection by bank transfer or cheque, free recycling under $5, and a free return
   if the customer doesn't accept a regraded price (`support.faq-trade-in`, `support.faq-payouts`). Don't add claims
   the knowledge base doesn't state.
-- **Brand.** Logo: a phone inside a circular renew arrow. Colours: brand green, deep green for bold bands, mint for
-  soft fills, sun yellow for price highlights. Type: Plus Jakarta Sans, self-hosted by `next/font`.
+- **Brand.** Logo: a phone inside a circular renew arrow. Colours and type are Standard UI (`standards.interface`):
+  `primary` for the logo, bold bands and main buttons, `primary-soft` for soft fills, `highlight` for the one thing to
+  notice (the price-lock badge, the closing call to action). Type: the system font.
 - During the Black Friday dates a dismissible banner sits above the header on every public page
   (`features.promo-banner`). It does not change the header links or their order.
 - The header's "Get a quote" link is styled as the main button; the header links' names and order are fixed by

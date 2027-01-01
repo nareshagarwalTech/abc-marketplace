@@ -8,13 +8,13 @@ import { updateBasePriceAction, updateMultiplierAction, type AdminFormState } fr
 function Status({ state }: { state: AdminFormState }) {
   if (state.error) {
     return (
-      <span role="alert" className="text-xs text-danger">
+      <span role="alert" className="text-xs text-destructive">
         {state.error}
       </span>
     );
   }
   return state.ok ? (
-    <span role="status" className="text-xs text-muted">
+    <span role="status" className="text-xs text-muted-foreground">
       {state.ok}
     </span>
   ) : null;
@@ -51,9 +51,9 @@ export function BasePriceForm(props: { deviceId: number; label: string; active: 
       <input type="hidden" name="deviceId" value={props.deviceId} />
       <label htmlFor={inputId} className="min-w-56 flex-1 text-sm">
         {props.label}
-        {props.active ? null : <span className="ml-2 text-xs text-muted">(inactive)</span>}
+        {props.active ? null : <span className="ml-2 text-xs text-muted-foreground">(inactive)</span>}
       </label>
-      <span aria-hidden className="text-sm text-muted">
+      <span aria-hidden className="text-sm text-muted-foreground">
         $
       </span>
       <input
@@ -69,7 +69,7 @@ export function BasePriceForm(props: { deviceId: number; label: string; active: 
         readOnly={confirm !== undefined}
         className="field w-28"
       />
-      <button type="submit" className="btn-secondary" disabled={pending}>
+      <button type="submit" className="sui-btn sui-btn-outline" disabled={pending}>
         Save
       </button>
       <Status state={state} />
@@ -97,10 +97,10 @@ export function BasePriceForm(props: { deviceId: number; label: string; active: 
             {PRICE_CONFIRMATION_THRESHOLD_PERCENT}% change and new quotes will use it immediately.
           </p>
           <div className="flex gap-3">
-            <button type="submit" name="confirm" value="true" className="btn" disabled={pending}>
+            <button type="submit" name="confirm" value="true" className="sui-btn sui-btn-primary" disabled={pending}>
               Confirm price change
             </button>
-            <button type="button" className="btn-secondary" onClick={cancel}>
+            <button type="button" className="sui-btn sui-btn-outline" onClick={cancel}>
               Cancel
             </button>
           </div>
@@ -126,8 +126,8 @@ export function MultiplierForm(props: { grade: Grade; percent: number }) {
         defaultValue={props.percent}
         className="field w-20"
       />
-      <span className="text-sm text-muted">%</span>
-      <button type="submit" className="btn-secondary" disabled={pending}>
+      <span className="text-sm text-muted-foreground">%</span>
+      <button type="submit" className="sui-btn sui-btn-outline" disabled={pending}>
         Save
       </button>
       <Status state={state} />

@@ -9,7 +9,7 @@ export function EnquiryForm({ listingId, max }: { listingId: number; max: number
   if (state.sent) {
     return (
       <p role="status" className="card flex items-start gap-3 text-sm">
-        <CircleCheck size={20} className="shrink-0 text-brand" aria-hidden="true" />
+        <CircleCheck size={20} className="shrink-0 text-primary" aria-hidden="true" />
         Thanks, we&apos;ve got your enquiry. Our wholesale team will be in touch.
       </p>
     );
@@ -42,11 +42,11 @@ export function EnquiryForm({ listingId, max }: { listingId: number; max: number
         <textarea id="message" name="message" rows={3} className="field" />
       </div>
       {state.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       ) : null}
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="sui-btn sui-btn-primary" disabled={pending}>
         <Send size={15} aria-hidden="true" />
         {pending ? "Sending…" : "Send enquiry"}
       </button>

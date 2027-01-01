@@ -20,13 +20,13 @@ export default function PriceReportPage() {
         title="Price report"
         description="What customers are offered for each active device at each grade, using the current base prices and grade multipliers."
         actions={
-          <Link href="/admin/pricing" className="btn-secondary">
+          <Link href="/admin/pricing" className="sui-btn sui-btn-outline">
             <ArrowLeft size={15} aria-hidden="true" />
             Back to pricing admin
           </Link>
         }
       />
-      <Suspense fallback={<p className="text-muted">Loading report…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading report…</p>}>
         <PriceReport />
       </Suspense>
     </div>
@@ -39,15 +39,15 @@ async function PriceReport() {
   const rows = await getPriceReport(await getDb());
 
   if (rows.length === 0) {
-    return <p className="text-muted">There are no active devices to report on.</p>;
+    return <p className="text-muted-foreground">There are no active devices to report on.</p>;
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+    <div className="overflow-x-auto rounded-xl border border-border bg-card">
       <table className="table-zebra w-full text-left text-sm" data-testid="price-report">
         <caption className="sr-only">Base price and price offered per grade for each active device</caption>
-        <thead className="table-head text-muted">
-          <tr className="border-b border-line">
+        <thead className="table-head text-muted-foreground">
+          <tr className="border-b border-border">
             <th scope="col" className="px-4 py-2">
               Brand
             </th>
@@ -76,7 +76,7 @@ async function PriceReport() {
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-border">
           {rows.map((r) => (
             <tr key={r.id} data-testid="price-report-row">
               <td className="px-4 py-2">{r.brand}</td>
@@ -88,7 +88,7 @@ async function PriceReport() {
               {GRADES.map((g) => (
                 <td key={g} className="px-4 py-2 tabular-nums">
                   {r.pricesCents[g] === 0 ? (
-                    <span className="inline-flex items-center gap-1 text-muted">
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
                       <Recycle size={13} aria-hidden="true" />
                       Recycle only
                     </span>

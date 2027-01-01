@@ -11,14 +11,14 @@ export default function QuotePage({ searchParams }: PageProps<"/quote">) {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <p className="badge bg-mint text-brand">Instant price · no sign-up</p>
+        <p className="badge bg-primary-soft text-primary">Instant price · no sign-up</p>
         <h1 className="text-3xl font-extrabold sm:text-4xl">Get an instant quote</h1>
-        <p className="max-w-2xl text-muted">
+        <p className="max-w-2xl text-muted-foreground">
           Pick your phone and how it looks today. Your price updates as you go, and it&apos;s locked for 14 days once
           you press Get my price.
         </p>
       </div>
-      <Suspense fallback={<p className="text-muted">Loading devices…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading devices…</p>}>
         <QuoteFormWithDevices searchParams={searchParams} />
       </Suspense>
     </div>

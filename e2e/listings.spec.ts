@@ -124,7 +124,7 @@ test.describe("Wholesale lots", () => {
 
     // The home page "Browse wholesale lots" link is a plain secondary button: the reference look.
     await page.goto("/");
-    const reference = await computedColours(page.locator("a.btn-secondary").first());
+    const reference = await computedColours(page.locator("a.sui-btn-outline").first());
 
     await page.goto("/listings");
     await expect(page.getByTestId("listing-row").first()).toBeVisible();
@@ -276,7 +276,7 @@ test.describe("Wholesale lots", () => {
       await expect(link).toBeFocused();
       await expect(link).toHaveAttribute("data-testid", "clear-filters");
       expect(await link.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
-      await expect(link).toHaveClass(/btn-secondary/);
+      await expect(link).toHaveClass(/sui-btn-outline/);
       await expect(link).not.toHaveClass(/(^|\s)btn(\s|$)/);
     });
   });

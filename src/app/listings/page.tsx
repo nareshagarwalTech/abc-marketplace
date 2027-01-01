@@ -20,7 +20,7 @@ export default function ListingsPage({ searchParams }: PageProps<"/listings">) {
         title="Wholesale lots"
         description="Graded devices sold in lots to business buyers. Prices are per unit."
       />
-      <Suspense fallback={<p className="text-muted">Loading lots…</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">Loading lots…</p>}>
         <Listings searchParams={searchParams} />
       </Suspense>
     </div>
@@ -45,7 +45,7 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
         <a
           href={csvQuery ? `/api/listings/csv?${csvQuery}` : "/api/listings/csv"}
           download="open-lots.csv"
-          className="btn-secondary"
+          className="sui-btn sui-btn-outline"
         >
           <Download size={15} aria-hidden="true" />
           Download CSV
@@ -56,7 +56,7 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
         The live region stays mounted while filters change (the form navigates client-side), because screen
         readers announce text changes in an existing region, not a region that appears with its text.
       */}
-      <div role="status" className="text-sm text-muted">
+      <div role="status" className="text-sm text-muted-foreground">
         {rows.length === 0 ? (
           <p className="card flex items-center gap-2">
             <PackageX size={16} aria-hidden="true" />
@@ -64,16 +64,16 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
           </p>
         ) : (
           <p className="flex items-center gap-2">
-            <PackageCheck size={16} className="text-brand" aria-hidden="true" />
+            <PackageCheck size={16} className="text-primary" aria-hidden="true" />
             <span data-testid="lot-count">{openLotsLabel(rows.length)}</span>
           </p>
         )}
       </div>
       {rows.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
           <table className="table-zebra w-full min-w-[640px] text-left text-sm">
             <caption className="sr-only">Open wholesale lots</caption>
-            <thead className="table-head border-b border-line text-muted">
+            <thead className="table-head border-b border-border text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-medium">
                   Device
@@ -94,13 +94,13 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
             </thead>
             <tbody>
               {rows.map(({ listing, device }) => (
-                <tr key={listing.id} className="border-b border-line last:border-0" data-testid="listing-row">
+                <tr key={listing.id} className="border-b border-border last:border-0" data-testid="listing-row">
                   <td className="px-4 py-2.5 font-medium">
                     {deviceLabel(device)}
                     {isNewListing(listing.createdAt, now) && (
                       <span
                         data-testid="new-badge"
-                        className="ml-2 inline-flex items-center gap-1 rounded-full border border-brand px-2 py-0.5 text-xs font-semibold text-brand"
+                        className="ml-2 inline-flex items-center gap-1 rounded-full border border-primary px-2 py-0.5 text-xs font-semibold text-primary"
                       >
                         <Sparkles size={11} aria-hidden="true" />
                         New
@@ -115,7 +115,7 @@ async function Listings({ searchParams }: Pick<PageProps<"/listings">, "searchPa
                     {formatCents(listing.unitPriceCents)}
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    <Link href={`/listings/${listing.id}/enquire`} className="btn-secondary py-1 text-xs">
+                    <Link href={`/listings/${listing.id}/enquire`} className="sui-btn sui-btn-outline py-1 text-xs">
                       <MessageSquareText size={13} aria-hidden="true" />
                       Enquire
                       <span className="sr-only">

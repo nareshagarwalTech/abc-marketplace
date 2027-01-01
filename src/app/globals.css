@@ -1,95 +1,29 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f7f8fa;
-  --surface: #ffffff;
-  --foreground: #14181f;
-  --muted: #5b6472;
-  --line: #dde1e7;
-  --brand: #0a7a52;
-  --brand-contrast: #ffffff;
-  /* brand extras: deep green for bold bands, mint for soft fills, sun for price highlights */
-  --brand-deep: #063f2b;
-  --mint: #e5f5ec;
-  --sun: #f5c542;
-  --sun-ink: #3d2c00;
-  --danger: #b42318;
-  --warning: #b54708;
-  --info: #175cd3;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0e1116;
-    --surface: #161b22;
-    --foreground: #e6e9ee;
-    --muted: #9aa4b2;
-    --line: #2b313a;
-    --brand: #3fbf8f;
-    --brand-contrast: #06140f;
-    --brand-deep: #0b2a1f;
-    --mint: #12261e;
-    --sun: #f5c542;
-    --sun-ink: #2a1e00;
-    --danger: #f97066;
-    --warning: #fdb022;
-    --info: #84caff;
-  }
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-brand: var(--brand);
-  --color-brand-contrast: var(--brand-contrast);
-  --color-brand-deep: var(--brand-deep);
-  --color-mint: var(--mint);
-  --color-sun: var(--sun);
-  --color-sun-ink: var(--sun-ink);
-  --color-danger: var(--danger);
-  --color-warning: var(--warning);
-  --color-info: var(--info);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-}
+/* Standard UI. Tokens, the Tailwind theme and the component classes are a copy of
+   https://github.com/nareshagarwalTech/standard-ui (see ../standard-ui/README.md). They hold the only raw colours in the app.
+   Buttons are the sui-btn classes from components.css. */
+@import "../standard-ui/tokens.css";
+@import "../standard-ui/theme.css";
+@import "../standard-ui/components.css" layer(components);
 
 h1,
 h2,
-h3,
-.font-display {
-  font-family: var(--font-display);
+h3 {
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 @layer components {
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50;
-  }
-  .btn-lg {
-    @apply px-6 py-3 text-base;
-  }
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-background;
-  }
   .field {
-    @apply block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm;
+    @apply block h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground hover:border-primary pointer-coarse:h-11;
   }
   .card {
-    @apply rounded-xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgb(16_24_40/0.04)];
+    @apply rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm;
   }
   /* A rounded, tinted square holding an icon (KPI tiles, steps, section headings). */
   .icon-tile {
-    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand;
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary;
   }
   /* Status pill: tinted background and coloured icon; the text keeps the normal text colour for AA contrast. */
   .pill {
@@ -101,14 +35,10 @@ h3,
   }
   /* Header link: icon + label; the current section gets a tinted background. */
   .nav-link {
-    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-muted transition-colors hover:bg-background hover:text-foreground;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
   }
   .nav-link-active {
-    @apply bg-brand/10 font-medium text-brand;
-  }
-  /* The header's main call to action ("Get a quote") */
-  .nav-cta {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 font-semibold text-brand-contrast shadow-sm transition hover:brightness-110;
+    @apply bg-primary/10 font-medium text-primary;
   }
   /* Small rounded label, e.g. "Price locked for 14 days" */
   .badge {
@@ -126,10 +56,10 @@ h3,
 @keyframes step-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 35%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 35%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 0%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 0%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -140,7 +70,7 @@ h3,
 
 .pill-brand,
 .grade-A {
-  --tone: var(--brand);
+  --tone: var(--primary);
 }
 .pill-info,
 .grade-B {
@@ -152,15 +82,15 @@ h3,
 }
 .pill-danger,
 .grade-D {
-  --tone: var(--danger);
+  --tone: var(--destructive);
 }
 .pill-neutral {
-  --tone: var(--muted);
+  --tone: var(--muted-foreground);
 }
 .pill,
 .grade-chip {
   border-color: color-mix(in srgb, var(--tone) 35%, transparent);
-  background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+  background: color-mix(in srgb, var(--tone) 10%, var(--card));
 }
 .pill svg,
 .grade-chip {
@@ -169,10 +99,10 @@ h3,
 
 /* Table header row: a quiet tint so long tables are easier to scan. */
 .table-head {
-  background: color-mix(in srgb, var(--muted) 6%, var(--surface));
+  background: color-mix(in srgb, var(--muted-foreground) 6%, var(--card));
 }
 .table-zebra tbody tr:hover {
-  background: color-mix(in srgb, var(--brand) 4%, var(--surface));
+  background: color-mix(in srgb, var(--primary) 4%, var(--card));
 }
 
 /* Scrolls sideways (the phone header) without showing a scrollbar line. */
